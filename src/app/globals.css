@@ -1,26 +1,102 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * SoulSync design tokens.
+ * Colors are defined once here and exposed to Tailwind via @theme,
+ * so components use semantic names (bg-surface, text-muted) instead of hex values.
+ */
+@theme {
+  /* Surfaces — midnight blue to deep purple */
+  --color-night: #07071a;
+  --color-surface: #0e0d26;
+  --color-surface-raised: #16143a;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Text */
+  --color-ink: #efecff;
+  --color-muted: #a9a4cc;
+  --color-subtle: #7d78a3;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Brand */
+  --color-lavender: #c9bbff;
+  --color-violet: #8b6cff;
+  --color-violet-deep: #5b3fd9;
+  --color-dusk: #2a1f6e;
+  --color-glow: #ffb8d9;
+
+  /* Feedback */
+  --color-success: #7ee2b8;
+  --color-danger: #ff8a9a;
+
+  /* Typography */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument), ui-serif, Georgia, serif;
+
+  /* Radii */
+  --radius-card: 1.25rem;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-breathe: breathe 6s var(--ease-soft) infinite;
+  --animate-blink: blink 1.2s steps(2, start) infinite;
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.04); opacity: 1; }
+  }
+  @keyframes blink {
+    to { visibility: hidden; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background-color: var(--color-night);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgb(139 108 255 / 0.45);
+    color: white;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lavender);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* A single, restrained page-level glow instead of gradients on every card. */
+  .bg-aurora {
+    background:
+      radial-gradient(60% 50% at 70% 0%, rgb(91 63 217 / 0.35), transparent 70%),
+      radial-gradient(40% 40% at 10% 20%, rgb(42 31 110 / 0.55), transparent 70%),
+      var(--color-night);
+  }
+
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
 }
