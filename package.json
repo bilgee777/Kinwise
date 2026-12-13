@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@amplitude/analytics-browser": "^2.55.0",
     "@supabase/supabase-js": "^2.120.0",
     "motion": "^15.0.2",
     "next": "16.5.1",

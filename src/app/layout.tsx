@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { AnalyticsBootstrap } from "@/components/analytics/analytics-bootstrap";
+import { ConsentBanner } from "@/components/analytics/consent-banner";
 import { MotionProvider } from "@/components/ui/motion-provider";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
@@ -56,7 +58,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <MotionProvider>{children}</MotionProvider>
+        <AnalyticsBootstrap />
+        <MotionProvider>
+          {children}
+          <ConsentBanner />
+        </MotionProvider>
       </body>
     </html>
   );

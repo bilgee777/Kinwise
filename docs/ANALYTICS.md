@@ -1,6 +1,6 @@
 # Analytics events
 
-Source of truth: [`src/lib/analytics/events.ts`](../src/lib/analytics/events.ts). Schema version: **3** (Day 3: checkout events finalized, `checkout_canceled` added, `subscription_created` removed — subscriptions are a server-side fact stored in Postgres, not a browser event).
+Source of truth: [`src/lib/analytics/events.ts`](../src/lib/analytics/events.ts). Schema version: **4** (Day 4: `hero_variant` added to the context. Day 3: checkout events finalized, `checkout_canceled` added, `subscription_created` removed — subscriptions are a server-side fact stored in Postgres, not a browser event).
 
 ## How tracking works
 
@@ -8,13 +8,38 @@ Source of truth: [`src/lib/analytics/events.ts`](../src/lib/analytics/events.ts)
 component ──track(name, props)──▶ sanitizeProps() ──▶ + EventContext ──▶ providers
                                                                          ├─ window bus (soulsync:analytics DOM event)
                                                                          ├─ console (development only)
-                                                                         └─ GA4 · Amplitude · /api/events   (Day 4, behind consent)
+                                                                         └─ consent granted? ─┬─ /api/events → Postgres
+                                                                                              ├─ GA4 (if configured)
+                                                                                              └─ Amplitude (if configured)
 ```
 
 - **Typed:** each event name maps to one property shape; wrong props fail at compile time.
-- **Anonymous context** on every event: `event_id`, `session_id` (random, per browser tab, stored in `sessionStorage`), `timestamp`, `path`, `device_type`, `schema_version`. No user ID, no IP-derived data, no fingerprinting.
-- **Privacy guard** (`sanitize.ts`): only numbers, booleans and lowercase identifier strings survive; denylisted keys (`name`, `message`, `interests`, …) are always dropped. Free text cannot pass even if mistyped.
+- **Anonymous context** on every event: `event_id`, `session_id` (random, per browser tab, stored in `sessionStorage`), `timestamp`, `path`, `device_type`, `hero_variant` (`A`, `B` or `null`, read from the experiment cookie), `schema_version`. No user ID, no IP-derived data, no fingerprinting.
+- **Privacy guard** (`sanitize.ts`): only numbers, booleans, lowercase identifier strings and single uppercase letters (variant IDs) survive; denylisted keys (`name`, `message`, `interests`, …) are always dropped. Free text cannot pass even if mistyped.
+  - *Fixed on Day 4:* single uppercase letters were rejected before, which silently removed `variant: "A"/"B"` from landing events since Day 1.
 - **Failure-safe:** a throwing provider never breaks the UI.
+
+## Consent
+
+- The banner appears on first visit. It is non-modal, and Accept and Decline carry equal weight. The choice is stored in `localStorage` (`soulsync:consent`, versioned) and can be changed from the footer ("Privacy settings").
+- Providers that send data off the device are marked `requiresConsent`. Until the visitor chooses, their records wait in a bounded buffer (200). Accept flushes the buffer, so the session that accepted is complete. Decline drops it.
+- The window bus and the development console stay local and always run (tests rely on the bus).
+- GA4's script is injected only after consent, with `send_page_view: false` (page views are our own events). Amplitude is lazy-loaded with autocapture, IP tracking and remote config off, and uses `session_id` as its device ID.
+
+## First-party collector: `POST /api/events`
+
+| Check | Response |
+| --- | --- |
+| Cross-origin request | 403 |
+| Body over 64 KB | 413 |
+| Not `{ events: [...] }` with 1–50 items | 400 |
+| Over 300 events per minute per client | 429 |
+| Store unavailable | 503 |
+| Otherwise | 202 `{ accepted, rejected, stored }` |
+
+Each record is validated on its own against an exact per-event property schema (`schema.ts`): required and optional keys, enums, ranges, ID and path formats, `schema_version === 4`, and a timestamp no more than 24 h old or 5 min in the future. Invalid records are counted as `rejected` and never stored. The context is rebuilt field by field, so unknown keys can't ride along. `event_id` is the primary key, so a retried batch is stored once.
+
+Storage is the `analytics_events` table ([migration](../supabase/migrations/20261214000000_analytics_events.sql), RLS on, service role only) when Supabase is configured, otherwise an in-memory store capped at 50,000 records.
 
 ## What is never sent
 
@@ -25,7 +50,7 @@ Companion names, chat messages, chosen interests (only the **count**), free-text
 | Event | When | Properties |
 | --- | --- | --- |
 | `landing_page_viewed` | Landing mount | `variant` |
-| `experiment_exposed` | Day 4 | `experiment_key`, `variant` |
+| `experiment_exposed` | Landing rendered — once per session | `experiment_key`, `variant` |
 | `cta_clicked` | Any landing CTA | `location`, `variant`, `plan_id?` |
 | `onboarding_started` | First onboarding load in a session | `entry_point` (`hero`, `nav`, `pricing`, `final_cta`, `mobile_nav`, `direct`), `resumed`, `intended_plan_id?` |
 | `onboarding_step_viewed` | Each step shown | `step_id`, `step_index`, `total_steps` |

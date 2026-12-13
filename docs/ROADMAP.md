@@ -10,12 +10,12 @@ Legend: `[x]` done and verified · `[~]` partial · `[ ]` not started
 | 2 | Landing page | Done | All sections; no fabricated reviews or user counts |
 | 3 | Onboarding funnel | **Done (Day 2)** | 6 steps, persistence, validation, transitions, keyboard support |
 | 4 | Subscription & checkout | **Done (Day 3)** | `/pricing` comparison, checkout review, Stripe test mode + simulated fallback, verified success/cancel, signed idempotent webhook, Supabase schema |
-| 5 | A/B testing engine | Partial | Variant copy defined; assignment, exposure, stats are Day 4 |
-| 6 | Analytics integration | Partial | Typed catalogue, anonymous context, privacy guard, funnel math done; GA4/Amplitude providers + consent are Day 4 |
-| 7 | Growth dashboard | Not started | `computeOnboardingFunnel()` is ready for it |
+| 5 | A/B testing engine | **Done (Day 4)** | `proxy.ts` 50/50 cookie assignment (no flicker, static variants), exposure tracking, z-test / CI / sample size / SRM, documented decision rule |
+| 6 | Analytics integration | **Done (Day 4)** | Consent banner gates GA4, Amplitude and the first-party `/api/events` collector (validated, deduplicated, rate-limited, Postgres) |
+| 7 | Growth dashboard | **Done (Day 4)** | `/dashboard`: KPIs, funnel, A/B comparison, trends, device and entry-point breakdowns, filters; labeled synthetic demo data, live data behind an access key |
 | 8 | AI companion chat | Not started | Scripted previews only (labeled) |
 | 9 | Engineering quality | Partial | Strict TS, lint, SEO, a11y, measured Lighthouse; monitoring later |
-| 10 | Testing | Partial | Landing, onboarding, checkout (success, decline, cancel, forged sessions), webhook signature + idempotency, API validation; dashboard tests with Day 4 |
+| 10 | Testing | Partial | Landing, onboarding, checkout, webhook, assignment, consent, collector API, dashboard (unit + E2E); load and visual regression not covered |
 | 11 | Portfolio deliverables | Partial | README, architecture, roadmap, analytics docs; rest on Day 5 |
 
 ## Day 1 — Architecture, design system, landing page
@@ -70,11 +70,19 @@ Legend: `[x]` done and verified · `[~]` partial · `[ ]` not started
 - [ ] Not verified here: a real Stripe test-mode payment and a live Supabase project (no keys/network in the build environment). Code paths are typed against the official SDKs; the simulated mode exercises the same verification and fulfillment logic.
 
 ## Day 4 — Experiments, analytics, dashboard
-- [ ] `proxy.ts` 50/50 assignment, persistent cookie
-- [ ] `experiment_exposed` + conversion events
-- [ ] Consent banner; GA4 + Amplitude providers; first-party `/api/events`
-- [ ] Dashboard: KPIs, funnel, A/B comparison (uplift, two-proportion z-test, sample size), device, source, date filters
-- [ ] Clearly labeled synthetic demo dataset, separated from real events
+- [x] `proxy.ts` 50/50 assignment with a persistent 90-day cookie; `/` is rewritten to the statically prerendered `/lp/a` or `/lp/b`, so the first HTML byte already has the right headline (no flicker). `?variant=` forces a variant for QA; `/lp/*` redirects to `/`
+- [x] `experiment_exposed` once per session; every event carries `hero_variant` in its context (schema v4), so onboarding and checkout conversions are attributed per variant
+- [x] Consent banner (non-modal, Accept and Decline equally weighted, reopenable from the footer). Nothing leaves the browser before consent; events from before the choice are buffered and sent on accept, dropped on decline
+- [x] Providers: GA4 (gtag loaded only after consent), Amplitude (lazy-loaded, no IP, no autocapture), first-party collector (batched, `sendBeacon` on page hide)
+- [x] `/api/events`: same-origin, 64 KB / 50-event caps, per-client rate limit, strict per-event schema validation, deduplication by `event_id`; Supabase table + migration (memory store without keys)
+- [x] Statistics module: two-proportion z-test, Wald CI, relative uplift, sample size, SRM χ² — unit-tested against SciPy/statsmodels values
+- [x] `/dashboard`: 5 KPI tiles vs previous period, A/B panel with verdict and CI marks, cumulative rate per variant, sessions per day, 10-stage funnel, paid conversion by device, starts by entry point; date / device / entry point / data source filters in one row; every chart has a tooltip and a table view
+- [x] Synthetic demo dataset: seeded and deterministic, `demo-` IDs, labeled on the page, never mixed with real events. Live data (`?data=live`) needs `DASHBOARD_ACCESS_KEY` in production (HTTP Basic auth in the proxy)
+- [x] Methodology written up: [AB_TESTING.md](AB_TESTING.md)
+- [x] Bug found and fixed: the Day 1 privacy guard dropped uppercase strings, so the `variant` prop (`"A"`/`"B"`) was silently removed from `landing_page_viewed` and `cta_clicked` since Day 1. Single uppercase letters are now allowed; a unit test and an E2E test cover it
+- [x] Unit tests: 69 passing (stats, assignment, schema validation, metrics, synthetic data, rate limiter, access)
+- [x] E2E: 67 passing (+ 7 API-only tests skipped on mobile) — assignment, persistence, forced variant, exposure, consent accept / decline / reopen, collector API, dashboard filters, live data access
+- [ ] Not verified here: real GA4, Amplitude and Supabase projects (no keys or network in the build environment). Providers follow the official SDK APIs; the first-party collector is tested end to end with the memory store
 
 ## Day 5 — Quality, docs, deploy
 - [ ] Chat page: OpenAI server route, rate limit, demo mode

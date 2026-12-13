@@ -56,7 +56,13 @@ flowchart LR
 | **Test keys only** | `sk_live_` keys are refused at runtime — this demo can't move real money even if misconfigured. |
 | **Repository interface for billing storage** | Supabase (service role, RLS on, no policies) in production; an in-memory store for development, tests and the keyless demo. Business logic depends on the interface only. |
 | **Same-origin check on POST APIs** | Browsers always send `Origin` on POST; cross-site requests are rejected (CSRF). Webhooks are authenticated by signature instead. |
-| **Experiment variant passed as props** | The Hero stays presentational. Day 4 moves assignment into `proxy.ts` (Next 16's replacement for middleware) so the variant is decided before render — no flicker. |
+| **Experiment variant passed as props** | The Hero stays presentational; the variant arrives from the route. |
+| **A/B assignment in `proxy.ts` + rewrite to static variants** | The proxy (Next 16's replacement for middleware) reads or sets the cookie and rewrites `/` to `/lp/a` or `/lp/b`. Both are prerendered, so there is no flicker and no loss of static caching. Rendering the variant from `cookies()` instead would make the landing dynamic. See [AB_TESTING.md](AB_TESTING.md). |
+| **Consent gate inside `track()`** | Components never check consent. Providers declare `requiresConsent`, and `track()` buffers their records until the visitor chooses. One rule in one place, unit-tested. |
+| **First-party collector next to GA4/Amplitude** | The dashboard needs raw, per-session events it can trust; third-party tools sample, delay and can be ad-blocked. The collector validates every record with an exact schema and deduplicates by `event_id`. |
+| **Synthetic demo data, labeled and separate** | A portfolio dashboard with no traffic shows nothing. A seeded generator feeds the public view; real events are a separate source (`?data=live`), protected by an access key in production. They are never mixed. |
+| **Dashboard computed on the server from raw events** | `computeDashboard()` is a pure function (unit-tested); the page passes it records from either source. Charts are small hand-written SVG components: no chart library, no client JS for the data itself, only for tooltips. |
+| **Statistics written out, not imported** | z-test, CI, sample size and SRM are about 150 lines, checked against SciPy/statsmodels. No dependency, and every formula is readable in review. |
 
 ## Folder structure
 
@@ -68,23 +74,34 @@ src/
     checkout/          Review → (Stripe | simulated payment) → success / cancel
     api/checkout/      POST: create checkout (+ /simulated for the keyless payment step)
     api/webhooks/stripe/  Signed, idempotent Stripe webhook
+    api/events/        First-party analytics collector (validated, deduplicated, rate-limited)
+    lp/[variant]/      Statically prerendered landing variants (reached via proxy rewrite)
+    dashboard/         Growth dashboard (synthetic demo or live data)
     chat/              Labeled placeholder until Day 5
     fonts/             Self-hosted woff2 + OFL licenses
   components/
     ui/                Design-system primitives (Button, Container, Section, Reveal)
     brand/             Logo, CompanionOrb (original code-drawn avatar)
-    landing/           Landing page sections
+    landing/           Landing page sections + LandingPage (one variant) + view/exposure tracker
+    analytics/         Consent banner, analytics bootstrap
+    dashboard/         KPI tiles, experiment panel, SVG charts, filters, tooltip
     onboarding/        Flow controller, steps, companion stage, progress, preview chat
     billing/, pricing/ Checkout button, order summary, simulated payment form, comparison table
   config/              Typed content: site, plans, experiments, faq, preview script, onboarding options
   lib/
-    analytics/         Event catalogue, track(), privacy guard, funnel math (+ tests)
+    analytics/         Event catalogue, track() + consent gate, providers, privacy guard, record schema, funnel math, server event store (+ tests)
+    consent/           Consent store (localStorage, useSyncExternalStore)
+    experiments/       Variant assignment, statistics (+ tests)
+    dashboard/         Metrics, synthetic dataset, formatting, access control (+ tests)
+    http/              Same-origin check, JSON helpers, rate limiter
     onboarding/        State model, validation, localStorage store, preview replies (+ tests)
     billing/           Checkout, simulated sessions, fulfillment, webhook processing, storage (+ tests)
     utils.ts           cn(), formatPrice()
+  proxy.ts             A/B assignment + rewrite, dashboard access (Basic auth)
 tests/e2e/             Playwright specs (desktop + mobile projects)
-supabase/migrations/   SQL schema (subscriptions, webhook idempotency, RLS)
-docs/                  Architecture, roadmap, analytics events (A/B methodology on Day 4)
+supabase/migrations/   SQL schema (subscriptions, webhook idempotency, analytics events, RLS)
+docs/                  Architecture, roadmap, analytics events, A/B methodology
+```
 
 ## Onboarding flow
 
@@ -96,7 +113,6 @@ flowchart LR
 ```
 
 `onboarding_completed` fires when the preview step is completed (the companion is fully defined). The plan step is the paywall, measured separately with `paywall_viewed` and `plan_selected`.
-```
 
 ## Checkout flow
 

@@ -1,3 +1,4 @@
+import { PrivacySettingsButton } from "@/components/analytics/consent-banner";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/layout";
 import { navLinks, siteConfig } from "@/config/site";
@@ -24,8 +25,12 @@ export function SiteFooter() {
       </Container>
       <Container className="mt-12 border-t border-line pt-6 text-xs leading-relaxed text-subtle">
         <p>{siteConfig.disclaimer}</p>
-        <p className="mt-2">
-          Built by {siteConfig.author} as a portfolio project.
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+          <span>Built by {siteConfig.author} as a portfolio project.</span>
+          <a href="/dashboard" className="underline-offset-4 hover:text-ink hover:underline">
+            Growth dashboard (demo data)
+          </a>
+          <PrivacySettingsButton className="underline-offset-4 hover:text-ink hover:underline" />
         </p>
       </Container>
     </footer>

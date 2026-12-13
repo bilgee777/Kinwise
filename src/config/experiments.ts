@@ -1,6 +1,7 @@
 /**
- * Experiment definitions. Day 1 only defines the copy for each variant;
- * the assignment engine (cookie-based, 50/50, persistent) is built on Day 4.
+ * Experiment definitions: copy per variant plus the assignment settings.
+ * Assignment happens in src/proxy.ts (50/50, persistent cookie), before
+ * render, so each variant is a fully static page and never flickers.
  * Keeping copy here means the Hero component stays presentation-only.
  */
 
@@ -14,6 +15,12 @@ export interface HeroCopy {
 }
 
 export const HERO_EXPERIMENT_KEY = "hero_headline_v1";
+export const HERO_VARIANTS: readonly HeroVariantId[] = ["A", "B"];
+
+/** Cookie holding the visitor's variant. Contains only "A" or "B" — no identifier. */
+export const HERO_VARIANT_COOKIE = "ss_exp_hero_headline_v1";
+/** Keep the same variant for returning visitors for the length of a typical test. */
+export const HERO_VARIANT_COOKIE_MAX_AGE = 60 * 60 * 24 * 90;
 
 export const heroVariants: Record<HeroVariantId, HeroCopy> = {
   // Variant A — emotion-focused headline, personalized CTA

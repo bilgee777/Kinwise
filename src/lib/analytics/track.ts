@@ -9,6 +9,8 @@ import {
   type EventContext,
 } from "./events";
 import { sanitizeProps } from "./sanitize";
+import { HERO_VARIANT_COOKIE } from "@/config/experiments";
+import { readVariantCookie } from "@/lib/experiments/assignment";
 
 /**
  * Centralized tracking entry point.
@@ -17,11 +19,15 @@ import { sanitizeProps } from "./sanitize";
  * track() adds an anonymous context, strips anything that is not an
  * enum/number/boolean, then fans the record out to registered providers.
  *
- * Providers today:
- *  - console (development only)
+ * Providers:
  *  - window event bus: dispatches `soulsync:analytics` DOM events. Stays in
- *    the browser; used by tests and, on Day 4, by the first-party collector.
- * Day 4 adds GA4 + Amplitude providers behind consent.
+ *    the browser (tests, debugging). No consent needed: nothing leaves the page.
+ *  - console (development only)
+ *  - first-party collector, GA4, Amplitude (lib/analytics/providers.ts):
+ *    `requiresConsent`. Nothing is sent before the visitor accepts analytics.
+ *    Events tracked before a decision wait in a small in-memory buffer, then
+ *    are flushed on accept or dropped on decline — so the A/B denominator
+ *    (landing exposure) is not lost for people who accept a few seconds later.
  *
  * Tracking must never break the UI, so provider errors are swallowed.
  */
@@ -30,13 +36,46 @@ export const ANALYTICS_DOM_EVENT = "soulsync:analytics";
 
 export interface AnalyticsProvider {
   name: string;
+  /** Sends data off the device: only runs after the visitor granted analytics consent. */
+  requiresConsent?: boolean;
   send: (record: AnalyticsRecord) => void;
 }
 
+export type ConsentState = "unknown" | "granted" | "denied";
+
 const providers: AnalyticsProvider[] = [];
+let consent: ConsentState = "unknown";
+/** Records waiting for a consent decision. Bounded so it can't grow without limit. */
+const pending: AnalyticsRecord[] = [];
+const MAX_PENDING = 200;
+
+function deliver(provider: AnalyticsProvider, record: AnalyticsRecord) {
+  try {
+    provider.send(record);
+  } catch {
+    // An unavailable analytics service must not affect the user experience.
+  }
+}
 
 export function registerProvider(provider: AnalyticsProvider): void {
-  if (!providers.some((p) => p.name === provider.name)) providers.push(provider);
+  if (providers.some((p) => p.name === provider.name)) return;
+  providers.push(provider);
+  // A provider registered after consent still receives what was waiting.
+  if (provider.requiresConsent && consent === "granted") {
+    for (const record of pending) deliver(provider, record);
+  }
+}
+
+/** Called by the consent store. Flushes the buffer on grant, discards it on deny. */
+export function setAnalyticsConsent(next: ConsentState): void {
+  consent = next;
+  if (next === "unknown") return;
+  if (next === "granted") {
+    for (const record of pending) {
+      for (const provider of providers) if (provider.requiresConsent) deliver(provider, record);
+    }
+  }
+  pending.length = 0;
 }
 
 // ---------- Context ----------
@@ -79,6 +118,7 @@ function buildContext(): EventContext {
     timestamp: new Date().toISOString(),
     path: window.location.pathname,
     device_type: getDeviceType(),
+    hero_variant: readVariantCookie(HERO_VARIANT_COOKIE),
     schema_version: EVENT_SCHEMA_VERSION,
   };
 }
@@ -110,10 +150,7 @@ export function track<E extends AnalyticsEventName>(event: E, props: AnalyticsEv
   const record = { name: event, props: safe as AnalyticsEventMap[E], context: buildContext() } satisfies AnalyticsRecord<E>;
 
   for (const provider of providers) {
-    try {
-      provider.send(record);
-    } catch {
-      // An unavailable analytics service must not affect the user experience.
-    }
+    if (!provider.requiresConsent || consent === "granted") deliver(provider, record);
   }
+  if (consent === "unknown" && pending.length < MAX_PENDING) pending.push(record);
 }

@@ -4,12 +4,12 @@ An AI companion web app built to demonstrate **conversion-focused web funnels**:
 
 > **Portfolio project by Bilge Korkmaz.** Independent work — not affiliated with, endorsed by, or connected to Replika or Luka, Inc. Payments run in Stripe test mode only.
 
-**Status:** Day 3 of 5 complete — see [docs/ROADMAP.md](docs/ROADMAP.md).
+**Status:** Day 4 of 5 complete — see [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 
-Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · Framer Motion (`motion`) · Stripe (test mode) · Supabase/Postgres · Vitest · Playwright
-Planned: GA4 · Amplitude · OpenAI · Recharts · Vercel
+Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · Framer Motion (`motion`) · Stripe (test mode) · Supabase/Postgres · GA4 · Amplitude · Vitest · Playwright
+Planned: OpenAI · Vercel
 
 ## Getting started
 
@@ -29,6 +29,12 @@ npm run dev                  # http://localhost:3000
 
 Live Stripe keys are refused at runtime. To receive webhooks locally: `stripe listen --forward-to localhost:3000/api/webhooks/stripe` and put the printed `whsec_…` in `STRIPE_WEBHOOK_SECRET`.
 
+### Experiments & analytics
+
+- Visitors to `/` get variant A or B of the landing headline (50/50, sticky cookie). Preview one with `/?variant=a` or `/?variant=b`.
+- A consent banner gates all analytics. With consent, events go to `/api/events` (Supabase or memory), plus GA4 / Amplitude if their IDs are set.
+- `/dashboard` shows a **labeled synthetic dataset** by default. Choose "Live events" to see collected data: open in development, and protected by `DASHBOARD_ACCESS_KEY` (HTTP Basic auth, any username) in production.
+
 ## Scripts
 
 | Command | What it does |
@@ -45,3 +51,4 @@ Live Stripe keys are refused at runtime. To receive webhooks locally: `stripe li
 - [Architecture & decisions](docs/ARCHITECTURE.md)
 - [Roadmap & progress](docs/ROADMAP.md)
 - [Analytics events & funnel metrics](docs/ANALYTICS.md)
+- [A/B testing methodology](docs/AB_TESTING.md)

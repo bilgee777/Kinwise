@@ -16,7 +16,7 @@ import type { OnboardingStepId, PersonalityId, StyleId } from "@/config/onboardi
 import type { PlanId } from "@/config/plans";
 import type { OrbPalette } from "@/components/brand/companion-orb";
 
-export const EVENT_SCHEMA_VERSION = 3;
+export const EVENT_SCHEMA_VERSION = 4;
 
 export type CtaLocation = "nav" | "hero" | "pricing" | "final_cta" | "mobile_nav";
 export type EntryPoint = CtaLocation | "direct";
@@ -80,6 +80,8 @@ export interface EventContext {
   timestamp: string;
   path: string;
   device_type: DeviceType;
+  /** Landing A/B variant from the assignment cookie, so every funnel step can be split by variant. */
+  hero_variant: HeroVariantId | null;
   schema_version: number;
 }
 

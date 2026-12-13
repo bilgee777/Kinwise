@@ -38,6 +38,12 @@ describe("sanitizeProps", () => {
     expect(safe).toEqual({ personality: "warm" });
     expect(dropped.sort()).toEqual(["companion_name", "interests", "reason", "score"]);
   });
+
+  it("keeps single-letter experiment variants but not capitalized words", () => {
+    const { safe, dropped } = sanitizeProps({ variant: "B", other: "Pip", multi: "AB" });
+    expect(safe).toEqual({ variant: "B" });
+    expect(dropped.sort()).toEqual(["multi", "other"]);
+  });
 });
 
 describe("computeOnboardingFunnel", () => {

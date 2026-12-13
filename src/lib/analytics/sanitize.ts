@@ -5,11 +5,13 @@
  * refactors could still leak data. Before anything leaves the app, we keep only:
  *   - numbers and booleans
  *   - identifier-like strings (lowercase enum IDs such as "warm" or "step_2")
+ *   - a single uppercase letter (experiment variants "A" / "B") — one letter
+ *     cannot carry a name or a message
  * and drop any key on the denylist. Free text (names, messages) never matches
  * the identifier pattern, so it is removed even if someone types it as a string.
  */
 
-const IDENTIFIER = /^[a-z0-9][a-z0-9_:.\-]{0,63}$/;
+const IDENTIFIER = /^(?:[a-z0-9][a-z0-9_:.\-]{0,63}|[A-Z])$/;
 const DENYLIST = new Set([
   "name",
   "companion_name",
