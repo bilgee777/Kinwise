@@ -1,6 +1,6 @@
 # Deploying to Vercel
 
-The app is a standard Next.js 16 project: Vercel detects it with no extra configuration. Every integration has a labeled fallback, so a first deploy works with only two variables. Add the rest one service at a time.
+The app is a standard Next.js 16 project: Vercel detects it with no extra configuration. Every integration has a labeled fallback, so a first deploy needs only one variable. Add the rest one service at a time.
 
 ## 1. Import the repository
 
@@ -19,8 +19,8 @@ Set them under **Project → Settings → Environment Variables**. `NEXT_PUBLIC_
 
 | Variable | Value | Why |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | `https://<your-project>.vercel.app` | Canonical URLs, sitemap, Open Graph, checkout redirects |
-| `SIMULATED_CHECKOUT_SECRET` | 32+ random characters (`openssl rand -hex 32`) | Signs simulated checkout sessions. Production refuses simulated checkout without it |
+| `SIMULATED_CHECKOUT_SECRET` | 32+ random characters (`openssl rand -hex 32`) | Signs simulated checkout sessions. Production refuses simulated checkout without it: `/api/checkout` answers 503 and `/api/health` reports `degraded` |
+| `NEXT_PUBLIC_SITE_URL` *(recommended)* | `https://<your-domain>` | Canonical URLs, sitemap, Open Graph, checkout redirects. On Vercel it falls back to `VERCEL_PROJECT_PRODUCTION_URL` (the production domain, set automatically), so it is required only for a custom domain you want to win over the `vercel.app` one |
 
 With only these, the site runs fully in its labeled fallback modes:
 - simulated checkout;
@@ -66,6 +66,17 @@ All tables have RLS on and no policies: the browser cannot read or write them di
 ## 5. After the first deploy
 
 Check, in this order:
+
+1. `https://<your-domain>/api/health` returns `"status": "ok"` and an empty `problems` list. It shows which mode every integration runs in (booleans only, never a key).
+2. Run the smoke suite against the deployment:
+
+   ```bash
+   SMOKE_BASE_URL=https://<your-domain> npm run test:smoke
+   ```
+
+   It is read-only: it never completes a payment, declines analytics consent so it adds no events, and sends one chat message.
+
+Then by hand:
 
 1. `/` loads, and a fresh browser gets a variant. `/?variant=b` forces B.
 2. The consent banner appears. After **Accept**, the Network panel shows `POST /api/events` returning 202.

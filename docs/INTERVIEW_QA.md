@@ -103,6 +103,26 @@ The landing page on mobile scores 78–85 (median 83), against 93 (median) on th
 **How do you test it?**
 - **Vitest** for pure logic: state machines, validation, statistics, webhook processing, schema validation, chat parsing and the chat API route with a mocked OpenAI SDK.
 - **Playwright** on desktop and mobile for real user flows, the API contracts and the analytics stream itself.
+- **A smoke suite** (`npm run test:smoke`) for the deployed site. It is the same Playwright, but it points at a real URL, is read-only, and declines consent so it never pollutes analytics.
+
+**Did you audit the live site? What did you find?**
+Yes, see [AUDIT.md](AUDIT.md). The two critical issues were configuration, not code:
+- checkout answered 503 because a production secret was missing;
+- every canonical URL pointed to localhost because the site URL variable was missing.
+
+The lesson: tests against a local build can't catch a deployment's configuration. So I added three things:
+- `/api/health`, which reports each integration's mode, and degrades when a visitor would hit a broken step;
+- a Vercel system-variable fallback for the site URL;
+- the smoke suite. Run against production before the fixes, it failed on exactly those two issues and passed everything else.
+
+**How do you know GA4 and Amplitude work without accounts?**
+Unit tests with the vendor SDKs stubbed in a minimal fake DOM. They check four things:
+- nothing loads before consent;
+- after consent, the buffered events arrive with the expected payload (`send_page_view: false`, `ipAddress: false`, anonymous device ID);
+- free text and emails never reach a provider;
+- nothing is sent after Decline.
+
+I checked that the tests have teeth: switching off consent gating makes them fail. What they can't prove is that Google and Amplitude accept the data. That needs real IDs and a look at their debug views.
 
 ## Product
 

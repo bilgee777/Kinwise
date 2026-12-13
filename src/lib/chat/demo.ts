@@ -51,6 +51,17 @@ const THANKS: Record<PersonalityId, string> = {
   curious: "Happy to! Now I'm curious what you'll do next.",
 };
 
+/**
+ * An open question the scripts can't answer. Saying so honestly beats a
+ * follow-up that ignores the question (and keeps the "labeled demo" promise).
+ */
+const OPEN_QUESTION: Record<PersonalityId, string> = {
+  warm: "That's a lovely question. In demo mode I can't give real answers, but I'd love to know what you'd pick yourself.",
+  playful: "Ooh, great question, and sadly demo-me can't answer it for real. Your turn: what's your pick?",
+  thoughtful: "A good question. In demo mode I can't answer it properly, so let me turn it around: what's your own instinct?",
+  curious: "I wish I could answer that, but demo mode keeps my replies scripted. What would you guess?",
+};
+
 type Intent = "greeting" | "how_are_you" | "about" | "what_can_you_do" | "thanks" | "ask_me";
 
 const INTENTS: readonly [Intent, RegExp][] = [
@@ -97,6 +108,8 @@ export function demoReply(profile: CompanionProfile, messages: readonly ChatMess
 
   const interest = mentionedInterest(last, profile);
   if (interest) return applyStyle(`${interest.reaction} ${interest.opener}`, style === "casual" ? "balanced" : style, personality);
+
+  if (last.trim().endsWith("?")) return applyStyle(OPEN_QUESTION[personality], style, personality);
 
   const options = FOLLOW_UPS[personality];
   return applyStyle(options[(turn - 1 + options.length) % options.length], style, personality);

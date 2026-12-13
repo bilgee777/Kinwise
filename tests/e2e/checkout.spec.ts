@@ -110,6 +110,26 @@ test.describe("Checkout", () => {
     await expect(page.getByTestId("checkout-success")).toHaveCount(0);
   });
 
+  test("misconfigured checkout explains itself and offers the free plan", async ({ page }) => {
+    // What production showed before SIMULATED_CHECKOUT_SECRET was set.
+    await page.route("**/api/checkout", (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "checkout_unavailable", message: "Checkout is not configured correctly." }),
+      }),
+    );
+    await page.goto("/checkout?plan=monthly");
+    await page.getByTestId("checkout-submit").click();
+
+    await expect(page.getByTestId("checkout-error")).toContainText("Payments are temporarily unavailable");
+    await expect(page.getByTestId("checkout-submit")).toBeEnabled();
+    expect((await named(page, "checkout_failed"))[0]?.props).toEqual({ plan_id: "monthly", reason: "unavailable" });
+
+    await page.getByTestId("checkout-free-fallback").click();
+    await expect(page).toHaveURL(/\/chat$/);
+  });
+
   test("switch link moves between monthly and annual", async ({ page }) => {
     await page.goto("/checkout?plan=monthly");
     await page.getByTestId("switch-plan").click();

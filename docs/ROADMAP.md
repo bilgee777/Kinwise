@@ -113,3 +113,18 @@ Legend: `[x]` done and verified · `[~]` partial · `[ ]` not started
 - [ ] **Open: landing mobile performance regressed** from 93 (median, Day 3 build measured on the same machine today) to 83. Ruled out by experiment: the A/B rewrite, the analytics bootstrap, the consent banner and the view tracker (removing each left the score unchanged). The hydration long task is longer (~170 ms → ~300–400 ms simulated), but a real 4× CPU profile shows only +70 ms of JavaScript, so Lighthouse's simulation amplifies it. Next step: measure on the real deployment with PageSpeed Insights and profile hydration
 - [ ] **Vercel deployment: to be done by the owner.** This build environment has no Vercel account or network access to it. Steps and environment variables are in [DEPLOYMENT.md](DEPLOYMENT.md)
 - [ ] Not verified here: real OpenAI replies (no key or network access). The route is tested against a mocked SDK that follows the official streaming event types
+
+## Audit follow-up
+
+See [AUDIT.md](AUDIT.md).
+
+- [x] Live audit of the production deployment: routes, A/B behind the CDN, consent, funnel, chat, security headers, secrets, Lighthouse.
+- [x] Site URL falls back to `VERCEL_PROJECT_PRODUCTION_URL`. There are no localhost canonicals in production anymore.
+- [x] `/api/health`: integration modes, and 503 when degraded.
+- [x] Checkout misconfiguration UX: an honest message and a free-plan fallback.
+- [x] `npm run test:smoke` against any deployed URL (26 tests).
+- [x] GA4 / Amplitude payload and consent tests.
+- [ ] Owner: set `SIMULATED_CHECKOUT_SECRET` on Vercel and redeploy.
+- [ ] Owner: connect Supabase, so production persistence is real.
+- [ ] Auth: email at the paywall, then a Supabase magic link after payment.
+

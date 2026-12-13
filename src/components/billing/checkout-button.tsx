@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { PlanId } from "@/config/plans";
@@ -25,10 +26,12 @@ function failureReason(status: number): CheckoutFailureReason {
 export function CheckoutButton({ planId, label }: { planId: PlanId; label: string }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
 
   async function start() {
     setPending(true);
     setError(null);
+    setUnavailable(false);
     let response: Response;
     try {
       response = await fetch("/api/checkout", {
@@ -45,8 +48,16 @@ export function CheckoutButton({ planId, label }: { planId: PlanId; label: strin
 
     const data = (await response.json().catch(() => ({}))) as CheckoutResponse;
     if (!response.ok || !data.url || !data.mode) {
-      track("checkout_failed", { plan_id: planId, reason: failureReason(response.status) });
-      setError(data.message ?? "We couldn't start checkout. Please try again.");
+      const reason = failureReason(response.status);
+      track("checkout_failed", { plan_id: planId, reason });
+      // A configuration problem won't fix itself on retry: say so, and keep
+      // the visitor in the funnel with the free tier instead of a dead end.
+      setUnavailable(reason === "unavailable");
+      setError(
+        reason === "unavailable"
+          ? "Payments are temporarily unavailable on this deployment."
+          : (data.message ?? "We couldn't start checkout. Please try again."),
+      );
       setPending(false);
       return;
     }
@@ -65,6 +76,14 @@ export function CheckoutButton({ planId, label }: { planId: PlanId; label: strin
       {error ? (
         <p role="alert" className="mt-3 text-sm text-danger" data-testid="checkout-error">
           {error}
+          {unavailable ? (
+            <>
+              {" "}
+              <Link href="/chat" className="font-medium underline underline-offset-2" data-testid="checkout-free-fallback">
+                Continue with the free plan
+              </Link>
+            </>
+          ) : null}
         </p>
       ) : null}
     </div>

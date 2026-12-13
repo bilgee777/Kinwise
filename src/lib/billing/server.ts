@@ -53,6 +53,32 @@ export function getCheckoutMode(): CheckoutMode {
   return readStripeConfig() ? "stripe_test" : "simulated";
 }
 
+export interface CheckoutStatus {
+  mode: CheckoutMode;
+  /** false when POST /api/checkout would answer 503 checkout_unavailable. */
+  ready: boolean;
+  /** Human-readable configuration problem. Never contains a secret value. */
+  problem?: string;
+}
+
+/**
+ * Whether checkout can start right now, using the exact checks
+ * `startCheckout` runs. Powers /api/health so a misconfigured deployment is
+ * visible before a visitor reaches the payment step.
+ */
+export function checkoutStatus(): CheckoutStatus {
+  // Stripe keys present means Stripe mode, even if they are incomplete.
+  const mode: CheckoutMode = process.env.STRIPE_SECRET_KEY?.trim() ? "stripe_test" : "simulated";
+  try {
+    readStripeConfig();
+    if (mode === "simulated") simulationSecret();
+    return { mode, ready: true };
+  } catch (error) {
+    if (error instanceof BillingConfigError) return { mode, ready: false, problem: error.message };
+    throw error;
+  }
+}
+
 let stripeClient: Stripe | null = null;
 function getStripe(config: StripeConfig): Stripe {
   stripeClient ??= new Stripe(config.secretKey, { maxNetworkRetries: 2, timeout: 15_000 });

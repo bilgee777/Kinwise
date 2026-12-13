@@ -137,6 +137,11 @@ describe("demo replies", () => {
   it("picks up a mentioned interest", () => {
     expect(ask("I went to a concert, the music was great")).toMatch(/song|music/i);
   });
+  it("admits it can't answer open questions instead of ignoring them", () => {
+    const reply = ask("Any song for a rainy evening?");
+    expect(reply).toMatch(/demo mode/i);
+    expect(reply).toMatch(/\?$/);
+  });
   it("follows the communication style", () => {
     const casual = ask("I had a long day", { ...companion, style: "casual" });
     expect(casual.split(/[.!?]\s/).length).toBe(1);

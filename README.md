@@ -1,63 +1,162 @@
 # SoulSync AI
 
-An AI companion web app built to demonstrate **conversion-focused web funnels**: landing page, personalized onboarding, subscription checkout, A/B testing, and growth analytics.
+**A subscription web funnel for an AI companion app, built to show production-grade funnel engineering.** It has:
+- an A/B-tested landing page;
+- a 6-step personalized onboarding;
+- a paywall and server-verified checkout;
+- consent-gated analytics;
+- a growth dashboard with real experiment statistics.
 
-> **Portfolio project by Bilge Korkmaz.** Independent work — not affiliated with, endorsed by, or connected to Replika or Luka, Inc. Payments run in Stripe test mode only.
+**Live:** https://soulsync-ai-lilac.vercel.app · **Health:** [/api/health](https://soulsync-ai-lilac.vercel.app/api/health) · **Audit:** [docs/AUDIT.md](docs/AUDIT.md)
 
-**Status:** All 5 build days complete — see [docs/ROADMAP.md](docs/ROADMAP.md). Start with the [case study](docs/CASE_STUDY.md).
+> Portfolio project by **Bilge Korkmaz**. Independent work: not affiliated with, endorsed by, or connected to Replika or Luka, Inc. Payments are simulated or Stripe test mode only; live keys are refused in code.
 
-## Stack
+![Landing page, variant A](docs/screenshots/landing.png)
 
-Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · Framer Motion (`motion`) · Stripe (test mode) · Supabase/Postgres · OpenAI (Responses API) · GA4 · Amplitude · Vitest · Playwright · Vercel-ready
+## What it does
+
+| Step | Screen | Engineering inside |
+| --- | --- | --- |
+| 1. Land | `/` (variant A or B) | A/B assignment at the edge, with a sticky cookie and a rewrite to two **prerendered** variants: no flicker, and the CDN cache still works |
+| 2. Consent | banner | Server-rendered, and hidden before paint for returning visitors. Events are buffered until the visitor decides, then sent or dropped |
+| 3. Onboard | `/onboarding` | 6 steps in the URL (`?step=`): safe on Back/Forward and reload, persisted, validated, keyboard accessible |
+| 4. Try it | preview step | The companion greets you by the name you chose, in the personality and style you picked |
+| 5. Pay | paywall → `/checkout` | Stripe Checkout (test mode) or a labeled simulated checkout. The server verifies every session. Webhook and success page share one idempotent fulfilment |
+| 6. Talk | `/chat` | Streaming replies from OpenAI (Responses API), or a labeled demo mode. A crisis-safety reply runs before any model call. Rate limited |
+| 7. Measure | `/dashboard` | Funnel, KPIs, and the A/B test: uplift with a 95% CI, z-test, sample-ratio-mismatch check, sample-size progress |
+
+| Onboarding | Preview | Paywall |
+| --- | --- | --- |
+| ![Onboarding](docs/screenshots/onboarding.png) | ![Companion preview](docs/screenshots/preview.png) | ![Paywall](docs/screenshots/paywall.png) |
+
+| Checkout (simulated) | Chat | Growth dashboard |
+| --- | --- | --- |
+| ![Simulated checkout](docs/screenshots/checkout.png) | ![Chat](docs/screenshots/chat.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+
+## Real vs simulated: what runs in production today
+
+Every integration has a **labeled** fallback, so the site works with no third-party accounts and nothing pretends to be real. `GET /api/health` returns the current mode of each one.
+
+| Integration | Production now | With credentials |
+| --- | --- | --- |
+| A/B assignment, consent, onboarding, validation | **Real** | — |
+| First-party analytics collector (`/api/events`) | Real events, **in-memory** storage (lost on cold start) | Supabase Postgres |
+| GA4 / Amplitude | Off (no IDs); the code is verified by tests | Loaded only after consent |
+| Checkout | **Simulated**, labeled on the page | Stripe Checkout, test mode |
+| Subscriptions, webhook idempotency | In memory | Supabase Postgres (migrations included, RLS on) |
+| Chat | **Demo mode**, scripted and labeled | OpenAI, streaming |
+| Dashboard | **Synthetic dataset**, labeled; the statistics code is real | Live events behind HTTP Basic auth |
+| Accounts / sign-in | Not implemented: the funnel is anonymous up to payment by design ([why](docs/AUDIT.md#5-authentication-decision-and-recommendation)) | — |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  V[Visitor] --> P[proxy.ts<br/>A/B cookie + rewrite]
+  P --> L[Landing /lp/a or /lp/b<br/>prerendered]
+  L --> O[Onboarding<br/>client state + localStorage]
+  O --> PW[Paywall]
+  PW --> C[/api/checkout/]
+  C --> S[(Stripe test<br/>or simulated)]
+  S -- signed webhook --> W[/api/webhooks/stripe/]
+  W --> DB[(Supabase<br/>or memory)]
+  O --> CH[/api/chat<br/>OpenAI or demo/]
+  L & O & PW & CH --> T[track&#40;&#41;]
+  T -- after consent --> E[/api/events/] & GA[GA4] & AM[Amplitude]
+  E --> DB --> D[Dashboard]
+```
+
+```
+src/
+  app/            routes: landing variants, onboarding, pricing, checkout, chat, dashboard, API
+  components/     UI by feature (landing, onboarding, billing, chat, dashboard, analytics, ui)
+  config/         typed content: plans, experiment copy, onboarding options, FAQ
+  lib/
+    analytics/    typed event catalogue, track(), providers, sanitizer, schema validation
+    experiments/  assignment, statistics (z-test, CI, SRM, sample size)
+    billing/      checkout, simulated sessions (HMAC), Stripe mapping, fulfilment, webhook
+    chat/         request parsing, persona, safety, demo replies, OpenAI streaming
+    consent/      consent store and pre-paint script
+    health/       deployment self-check
+  proxy.ts        A/B assignment, dashboard auth
+supabase/         SQL migrations
+tests/e2e/        Playwright against a local production build
+tests/smoke/      Playwright against any deployed URL
+```
+
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Technical decisions
+
+The short version. [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [INTERVIEW_QA.md](docs/INTERVIEW_QA.md) give the full reasoning.
+
+- **Static-first A/B testing.** The proxy assigns the variant and rewrites to one of two prerendered pages. Reading the cookie during render would make the landing page dynamic and slower.
+- **One `track()` entry point, typed events.** Each event name has one property shape, checked at compile time. At runtime, `sanitizeProps` drops free text and denylisted keys, so PII cannot reach GA4, Amplitude or the database by accident.
+- **Consent first, without losing the denominator.** Events wait in a bounded buffer until the visitor decides: Accept sends them, Decline drops them. So the A/B exposure of a visitor who accepts five seconds later still counts.
+- **Never trust the browser about payment.** The success page re-verifies the session on the server. Webhook and success page share one idempotent `fulfillCheckout()`, because either can arrive first.
+- **Fallbacks are labeled, never silent.** Demo chat, simulated checkout and synthetic dashboard data each say so in the UI. `/api/health` says so to machines.
+- **Statistics a PM can act on.** A two-proportion z-test, a 95% CI on the absolute difference, an SRM check, and a planned sample size with a "don't act on interim p-values" warning.
+- **Performance as a constraint.** Server Components by default, self-hosted fonts, LazyMotion, and no animation on the LCP headline.
+  - Lighthouse on production: 100 on desktop.
+  - On mobile, 94–100 on every page except the landing page (87–88; see the audit).
 
 ## Getting started
 
+Requirements: Node 22+.
+
 ```bash
 npm install
-cp .env.example .env.local   # optional — every integration has a labeled fallback
+cp .env.example .env.local   # optional: every integration has a labeled fallback
 npm run dev                  # http://localhost:3000
 ```
 
-### Payments: three ways to run
+Useful URLs in development:
+- `/?variant=a` or `/?variant=b` forces a landing variant;
+- `/dashboard?data=live` shows collected events;
+- `/api/health` shows each integration's mode.
 
-| Setup | Checkout | Subscriptions stored in |
-| --- | --- | --- |
-| Nothing configured | **Simulated** (labeled; pick "succeeds" or "declined") | Memory (lost on restart) |
-| `STRIPE_SECRET_KEY` (`sk_test_`) + price IDs | Stripe Checkout, test mode | Memory, or Supabase if configured |
-| + `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` | as above | Supabase Postgres ([migration](supabase/migrations)) |
+To receive Stripe webhooks locally:
+1. Run `stripe listen --forward-to localhost:3000/api/webhooks/stripe`.
+2. Put the printed `whsec_…` in `STRIPE_WEBHOOK_SECRET`.
 
-Live Stripe keys are refused at runtime. To receive webhooks locally: `stripe listen --forward-to localhost:3000/api/webhooks/stripe` and put the printed `whsec_…` in `STRIPE_WEBHOOK_SECRET`.
+### Environment variables
 
-### Experiments & analytics
+All of them are optional locally. See [.env.example](.env.example) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-- Visitors to `/` get variant A or B of the landing headline (50/50, sticky cookie). Preview one with `/?variant=a` or `/?variant=b`.
-- A consent banner gates all analytics. With consent, events go to `/api/events` (Supabase or memory), plus GA4 / Amplitude if their IDs are set.
-- `/dashboard` shows a **labeled synthetic dataset** by default. Choose "Live events" to see collected data: open in development, and protected by `DASHBOARD_ACCESS_KEY` (HTTP Basic auth, any username) in production.
-
-### Chat
-
-`/chat` talks as the companion you built in onboarding. With `OPENAI_API_KEY`, replies stream from OpenAI (`OPENAI_MODEL`, default `gpt-6-luna`). Without a key, a labeled demo mode gives scripted replies. The conversation stays in your browser; the API stores nothing.
-
-## Deploy
-
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). On Vercel, the minimum is `NEXT_PUBLIC_SITE_URL` and `SIMULATED_CHECKOUT_SECRET`; everything else falls back to a labeled demo mode.
-
-## Scripts
-
-| Command | What it does |
+| Variable | Enables |
 | --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` / `npm start` | Production build / serve |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | Generates Next route types, then `tsc --noEmit` |
-| `npm test` | Unit tests (Vitest) |
-| `npm run test:e2e` | Playwright (desktop + mobile). Run `npx playwright install chromium` once, or set `PW_CHROMIUM_PATH` to an existing Chrome. Requires `npm run build` first. |
+| `SIMULATED_CHECKOUT_SECRET` | Simulated checkout. **Required in production**, 32+ characters |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URL. On Vercel it falls back to the production domain |
+| `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Persistent subscriptions and events |
+| `STRIPE_SECRET_KEY` (`sk_test_` only), `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_ANNUAL`, `STRIPE_WEBHOOK_SECRET` | Stripe Checkout in test mode |
+| `OPENAI_API_KEY`, `OPENAI_MODEL` | AI chat |
+| `NEXT_PUBLIC_GA4_MEASUREMENT_ID`, `NEXT_PUBLIC_AMPLITUDE_API_KEY` | GA4 and Amplitude, loaded only after consent |
+| `DASHBOARD_ACCESS_KEY` | Live dashboard data in production (the Basic auth password) |
+
+## Testing
+
+| Command | Suite | Runs against |
+| --- | --- | --- |
+| `npm test` | Vitest: state, validation, statistics, webhook idempotency, chat route, health report, analytics provider payloads | Node |
+| `npm run test:e2e` | Playwright, desktop and mobile: every journey, the analytics event stream, privacy, API contracts, layout | A local production build (run `npm run build` first) |
+| `npm run test:smoke` | Playwright: health, A/B, consent, funnel to the payment page, chat, dashboard labeling, SEO URLs, security headers, no secrets in bundles | Any URL: `SMOKE_BASE_URL=https://… npm run test:smoke` |
+| `npm run typecheck` / `npm run lint` | TypeScript (strict), ESLint | — |
+
+Playwright needs Chromium: run `npx playwright install chromium` once, or set `PW_CHROMIUM_PATH` to an existing Chrome.
+
+The smoke suite is safe to run against production:
+- it never completes a payment;
+- it declines analytics consent, so it adds no events;
+- it sends a single chat message.
 
 ## Documentation
 
+- [Technical audit](docs/AUDIT.md): feature status, findings, fixes, performance
 - [Architecture & decisions](docs/ARCHITECTURE.md)
-- [Roadmap & progress](docs/ROADMAP.md)
-- [Analytics events & funnel metrics](docs/ANALYTICS.md)
-- [A/B testing methodology](docs/AB_TESTING.md)
+- [Analytics events & funnel metrics](docs/ANALYTICS.md) · [A/B testing methodology](docs/AB_TESTING.md)
 - [Case study](docs/CASE_STUDY.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Interview Q&A](docs/INTERVIEW_QA.md)
-- [Deployment (Vercel)](docs/DEPLOYMENT.md)
+- [Deployment (Vercel)](docs/DEPLOYMENT.md) · [Roadmap](docs/ROADMAP.md)
+
+## Stack
+
+Next.js 16 (App Router, Cache Components) · React 19 · TypeScript (strict) · Tailwind CSS v4 · Motion · Stripe · Supabase/Postgres · OpenAI Responses API · GA4 · Amplitude · Vitest · Playwright · Vercel
