@@ -48,6 +48,14 @@ flowchart LR
 | **Persisted data is parsed, never trusted** | localStorage can be edited or stale; `parseOnboardingState` drops unknown values and resets on schema version change. |
 | **Native inputs for every choice** | Radios/checkboxes give arrow-key navigation, Space/Enter, and correct roles for free; cards are styled labels. |
 | **Runtime analytics privacy guard** | Types prevent honest mistakes; `sanitizeProps` drops free text and denylisted keys before any provider sees an event. |
+| **One idempotent `fulfillCheckout()`** (`lib/billing`) | Called by the webhook *and* the success page, because either may arrive first. Keyed on the checkout session ID and never overwrites a stored status, so retries, reloads and races converge on one row — and a reload can't revive a canceled plan. |
+| **Webhook claim table** (`stripe_webhook_events`) | Stripe delivers at least once. Each event ID is claimed before processing; a redelivery is acknowledged without being applied. If processing fails the claim is released and a 500 makes Stripe retry. Out-of-order subscription events are retried until their checkout is recorded. |
+| **Webhook reads the signed payload, not the API** | Signature verification on the raw body (`request.text()`) proves authenticity, so the handler needs no extra Stripe round trip and is fully unit-testable offline. |
+| **Success page verifies on the server** | `?session_id=` is never trusted: Stripe sessions are re-fetched from Stripe; simulated ones must carry a valid HMAC signature and `paid` status. Forged, unpaid and expired sessions are rejected (E2E-tested). |
+| **Simulated checkout as signed tokens** | With no Stripe keys, the flow still runs end to end with the same verification and fulfillment path. Sessions are HMAC-signed, so it works across serverless instances without a database. It is disabled whenever Stripe is configured, so it can't be used to skip a real (test) payment. No card fields: the tester picks "succeeds" or "declined", mirroring Stripe's test cards. |
+| **Test keys only** | `sk_live_` keys are refused at runtime — this demo can't move real money even if misconfigured. |
+| **Repository interface for billing storage** | Supabase (service role, RLS on, no policies) in production; an in-memory store for development, tests and the keyless demo. Business logic depends on the interface only. |
+| **Same-origin check on POST APIs** | Browsers always send `Origin` on POST; cross-site requests are rejected (CSRF). Webhooks are authenticated by signature instead. |
 | **Experiment variant passed as props** | The Hero stays presentational. Day 4 moves assignment into `proxy.ts` (Next 16's replacement for middleware) so the variant is decided before render — no flicker. |
 
 ## Folder structure
@@ -56,19 +64,26 @@ flowchart LR
 src/
   app/                 Routes (App Router). layout.tsx, page.tsx, robots, sitemap, icon
     onboarding/        Onboarding funnel page (Suspense shell)
-    checkout/, chat/   Labeled placeholders until Day 3 / Day 5
+    pricing/           Full paywall: plan cards, comparison table, billing FAQ (static)
+    checkout/          Review → (Stripe | simulated payment) → success / cancel
+    api/checkout/      POST: create checkout (+ /simulated for the keyless payment step)
+    api/webhooks/stripe/  Signed, idempotent Stripe webhook
+    chat/              Labeled placeholder until Day 5
     fonts/             Self-hosted woff2 + OFL licenses
   components/
     ui/                Design-system primitives (Button, Container, Section, Reveal)
     brand/             Logo, CompanionOrb (original code-drawn avatar)
     landing/           Landing page sections
     onboarding/        Flow controller, steps, companion stage, progress, preview chat
+    billing/, pricing/ Checkout button, order summary, simulated payment form, comparison table
   config/              Typed content: site, plans, experiments, faq, preview script, onboarding options
   lib/
     analytics/         Event catalogue, track(), privacy guard, funnel math (+ tests)
     onboarding/        State model, validation, localStorage store, preview replies (+ tests)
+    billing/           Checkout, simulated sessions, fulfillment, webhook processing, storage (+ tests)
     utils.ts           cn(), formatPrice()
 tests/e2e/             Playwright specs (desktop + mobile projects)
+supabase/migrations/   SQL schema (subscriptions, webhook idempotency, RLS)
 docs/                  Architecture, roadmap, analytics events (A/B methodology on Day 4)
 
 ## Onboarding flow
@@ -81,6 +96,25 @@ flowchart LR
 ```
 
 `onboarding_completed` fires when the preview step is completed (the companion is fully defined). The plan step is the paywall, measured separately with `paywall_viewed` and `plan_selected`.
+```
+
+## Checkout flow
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant A as /api/checkout
+  participant S as Stripe (or simulated page)
+  participant W as /api/webhooks/stripe
+  participant DB as Postgres
+  B->>A: POST { planId }
+  A->>S: create Checkout Session (test mode)
+  A-->>B: { url, mode }
+  B->>S: pay (test card) / cancel
+  S-->>W: checkout.session.completed (signed)
+  W->>DB: claim event ID, fulfillCheckout()
+  S-->>B: redirect /checkout/success?session_id=…
+  B->>B: server re-verifies the session, fulfillCheckout() (idempotent)
 ```
 
 ## Design system

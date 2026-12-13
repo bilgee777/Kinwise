@@ -1,6 +1,6 @@
 # Analytics events
 
-Source of truth: [`src/lib/analytics/events.ts`](../src/lib/analytics/events.ts). Schema version: **2**.
+Source of truth: [`src/lib/analytics/events.ts`](../src/lib/analytics/events.ts). Schema version: **3** (Day 3: checkout events finalized, `checkout_canceled` added, `subscription_created` removed — subscriptions are a server-side fact stored in Postgres, not a browser event).
 
 ## How tracking works
 
@@ -34,9 +34,14 @@ Companion names, chat messages, chosen interests (only the **count**), free-text
 | `onboarding_validation_failed` | Continue blocked by validation | `step_id` |
 | `onboarding_completed` | Preview step completed (companion fully defined) — once | `duration_ms`, `total_steps` |
 | `companion_created` | Same moment as above | `personality`, `communication_style`, `palette`, `interest_count` |
-| `paywall_viewed` | Plan step shown | `source` |
-| `plan_selected` | Plan step confirmed | `plan_id`, `source`, `preselected` |
-| `checkout_started` / `checkout_completed` / `checkout_failed` / `subscription_created` | Day 3 | `plan_id`, `mode` / `reason` |
+| `paywall_viewed` | Plan step shown, or `/pricing` loaded | `source` (`onboarding`, `pricing_page`) |
+| `plan_selected` | Plan step confirmed, or a plan chosen on `/pricing` | `plan_id`, `source`, `preselected` |
+| `checkout_started` | Server created a checkout and the browser is redirected | `plan_id`, `mode` (`stripe_test`, `simulated`) |
+| `checkout_failed` | Checkout could not start, or the payment failed | `plan_id`, `reason` (`card_declined`, `session_expired`, `unavailable`, `server_error`, `network_error`) |
+| `checkout_canceled` | Cancel page reached (user left Stripe / the simulated page) | `plan_id`, `mode` |
+| `checkout_completed` | Success page, **after the server verified the payment** — once per checkout session, reloads don't count | `plan_id`, `mode` |
+
+`checkout_failed.reason` is a bounded enum on purpose: raw error messages can contain anything (including payment details) and never reach analytics.
 
 Personality, style and palette are bounded product-configuration enums (properties of the companion, not of the person), so they are safe to aggregate. Which interests someone picked is treated as a personal answer.
 

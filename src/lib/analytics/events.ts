@@ -16,12 +16,20 @@ import type { OnboardingStepId, PersonalityId, StyleId } from "@/config/onboardi
 import type { PlanId } from "@/config/plans";
 import type { OrbPalette } from "@/components/brand/companion-orb";
 
-export const EVENT_SCHEMA_VERSION = 2;
+export const EVENT_SCHEMA_VERSION = 3;
 
 export type CtaLocation = "nav" | "hero" | "pricing" | "final_cta" | "mobile_nav";
 export type EntryPoint = CtaLocation | "direct";
 export type DeviceType = "mobile" | "tablet" | "desktop";
 export type PaywallSource = "onboarding" | "pricing_page";
+export type CheckoutMode = "stripe_test" | "simulated";
+/** Bounded failure reasons — never a raw error message, which could contain anything. */
+export type CheckoutFailureReason =
+  | "card_declined"
+  | "session_expired"
+  | "unavailable"
+  | "server_error"
+  | "network_error";
 
 interface StepProps {
   step_id: OnboardingStepId;
@@ -54,10 +62,11 @@ export interface AnalyticsEventMap {
   // Monetization
   paywall_viewed: { source: PaywallSource };
   plan_selected: { plan_id: PlanId; source: PaywallSource; preselected: boolean };
-  checkout_started: { plan_id: PlanId; mode: "stripe_test" | "simulated" };
-  checkout_completed: { plan_id: PlanId; mode: "stripe_test" | "simulated" };
-  checkout_failed: { plan_id: PlanId; reason: string };
-  subscription_created: { plan_id: PlanId };
+  checkout_started: { plan_id: PlanId; mode: CheckoutMode };
+  checkout_failed: { plan_id: PlanId; reason: CheckoutFailureReason };
+  checkout_canceled: { plan_id: PlanId; mode: CheckoutMode };
+  /** Fired on the success page after the server verified the payment. */
+  checkout_completed: { plan_id: PlanId; mode: CheckoutMode };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;

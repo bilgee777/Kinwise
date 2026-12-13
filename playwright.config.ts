@@ -5,6 +5,13 @@ const PORT = Number(process.env.PORT ?? 3100);
 const executablePath = process.env.PW_CHROMIUM_PATH;
 const launchOptions = executablePath ? { executablePath } : undefined;
 
+/**
+ * Test-only secrets for the server under test. The webhook secret lets the
+ * suite sign events exactly like Stripe does; checkout runs in simulated mode
+ * because no STRIPE_SECRET_KEY is set. Never real values.
+ */
+export const E2E_WEBHOOK_SECRET = "whsec_e2e_test_only_not_a_real_secret";
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -24,5 +31,9 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
+    env: {
+      STRIPE_WEBHOOK_SECRET: E2E_WEBHOOK_SECRET,
+      SIMULATED_CHECKOUT_SECRET: "e2e-simulated-checkout-secret-not-for-production",
+    },
   },
 });

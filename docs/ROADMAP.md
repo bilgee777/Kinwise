@@ -9,13 +9,13 @@ Legend: `[x]` done and verified · `[~]` partial · `[ ]` not started
 | 1 | Design system | Done | Tokens, self-hosted fonts, original logo + avatar, reduced-motion support |
 | 2 | Landing page | Done | All sections; no fabricated reviews or user counts |
 | 3 | Onboarding funnel | **Done (Day 2)** | 6 steps, persistence, validation, transitions, keyboard support |
-| 4 | Subscription & checkout | Partial | Plans config + paywall step done; Stripe, webhooks, success/cancel pages are Day 3 (`/checkout` and `/chat` are labeled placeholders) |
+| 4 | Subscription & checkout | **Done (Day 3)** | `/pricing` comparison, checkout review, Stripe test mode + simulated fallback, verified success/cancel, signed idempotent webhook, Supabase schema |
 | 5 | A/B testing engine | Partial | Variant copy defined; assignment, exposure, stats are Day 4 |
 | 6 | Analytics integration | Partial | Typed catalogue, anonymous context, privacy guard, funnel math done; GA4/Amplitude providers + consent are Day 4 |
 | 7 | Growth dashboard | Not started | `computeOnboardingFunnel()` is ready for it |
 | 8 | AI companion chat | Not started | Scripted previews only (labeled) |
 | 9 | Engineering quality | Partial | Strict TS, lint, SEO, a11y, measured Lighthouse; monitoring later |
-| 10 | Testing | Partial | Landing, onboarding, analytics events, mobile, persistence covered; checkout tests come with Day 3 |
+| 10 | Testing | Partial | Landing, onboarding, checkout (success, decline, cancel, forged sessions), webhook signature + idempotency, API validation; dashboard tests with Day 4 |
 | 11 | Portfolio deliverables | Partial | README, architecture, roadmap, analytics docs; rest on Day 5 |
 
 ## Day 1 — Architecture, design system, landing page
@@ -55,12 +55,19 @@ Legend: `[x]` done and verified · `[~]` partial · `[ ]` not started
 - [ ] Lighthouse re-measured for `/onboarding` (planned for Day 5 performance pass)
 
 ## Day 3 — Plans, checkout, backend
-- [ ] Supabase schema + migrations
-- [ ] Full paywall/comparison page
-- [ ] `/api/checkout` (Stripe test mode) with simulated fallback when keys are missing
-- [ ] Success/cancel pages with server-side session verification
-- [ ] Webhook: signature verification + idempotency table
-- [ ] E2E: checkout success and failure (simulated mode)
+- [x] Baseline before changes: Day 2 fix verified — full E2E suite 3× green, the previously flaky pricing → onboarding test 50/50
+- [x] Supabase schema + migration (`subscriptions`, `stripe_webhook_events`, `updated_at` trigger, RLS deny-by-default) — applied twice on local Postgres 16 to check idempotency and constraints
+- [x] Full paywall/comparison page `/pricing`: plan cards, accessible comparison `<table>`, billing FAQ; linked from the landing pricing section and sitemap
+- [x] Checkout review `/checkout?plan=`: order summary, monthly ↔ annual switch with savings, companion personalization (name stays in the browser), mode notice
+- [x] `/api/checkout`: Stripe Checkout (subscription, test keys only) or simulated fallback; input validation, same-origin check, bounded errors
+- [x] Simulated payment page: no card fields, "succeeds" / "declined" outcomes, HMAC-signed sessions with expiry; disabled when Stripe is configured
+- [x] Success page with server-side verification (Stripe re-fetch / signature check); forged, unpaid and expired sessions rejected; cancel page with no-charge message
+- [x] One idempotent `fulfillCheckout()` shared by webhook and success page; reloads can't revive canceled plans
+- [x] Webhook: raw-body signature verification, claim table for idempotency, claim release + 500 on failure, retry for out-of-order subscription events
+- [x] Analytics: `checkout_started`, `checkout_failed` (bounded reasons), `checkout_canceled`, `checkout_completed` (once per session); schema v3
+- [x] Unit tests: 41 passing (18 new: signed sessions, fulfillment, webhook processing, Stripe signature checks)
+- [x] E2E: 47 passing (+ 3 API-only tests skipped on mobile) — checkout success, decline + retry, cancel, forged/unpaid sessions, plan switch, pricing page, API validation, webhook signature + idempotency
+- [ ] Not verified here: a real Stripe test-mode payment and a live Supabase project (no keys/network in the build environment). Code paths are typed against the official SDKs; the simulated mode exercises the same verification and fulfillment logic.
 
 ## Day 4 — Experiments, analytics, dashboard
 - [ ] `proxy.ts` 50/50 assignment, persistent cookie

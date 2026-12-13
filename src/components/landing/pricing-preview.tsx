@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Container, Section, SectionHeading } from "@/components/ui/layout";
 import { Reveal } from "@/components/ui/reveal";
 import type { HeroVariantId } from "@/config/experiments";
@@ -6,7 +7,7 @@ import { onboardingHref } from "@/config/site";
 import { cn, formatPrice } from "@/lib/utils";
 import { TrackedCta } from "./tracked-cta";
 
-function PriceLine({ plan }: { plan: Plan }) {
+export function PriceLine({ plan }: { plan: Plan }) {
   if (plan.priceCents === 0) {
     return (
       <p className="mt-6 flex items-baseline gap-1">
@@ -93,7 +94,12 @@ export function PricingPreview({ variant }: { variant: HeroVariantId }) {
             </li>
           ))}
         </ul>
-        <p className="mt-8 text-center text-sm text-subtle">
+        <p className="mt-10 text-center">
+          <Link href="/pricing" className="text-sm text-lavender underline-offset-4 hover:underline" data-testid="compare-plans-link">
+            Compare every feature <span aria-hidden="true">→</span>
+          </Link>
+        </p>
+        <p className="mt-4 text-center text-sm text-subtle">
           Demo pricing. Payments run in Stripe test mode — no real charges are made.
         </p>
       </Container>
