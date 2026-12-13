@@ -27,7 +27,7 @@ export function Panel({
       {table ? (
         <details className="mt-4 text-sm">
           <summary className="cursor-pointer text-muted hover:text-ink">Show table</summary>
-          <div className="mt-3 overflow-x-auto">{table}</div>
+          <div className="table-scroll mt-3">{table}</div>
         </details>
       ) : null}
     </section>

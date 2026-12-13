@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/ui/coming-soon";
+import { ChatApp } from "@/components/chat/chat-app";
+import { chatMode } from "@/lib/chat/server";
 
 export const metadata: Metadata = { title: "Chat", robots: { index: false } };
 
-/** Placeholder until the companion chat lands (Day 5). */
+/**
+ * The companion chat. The conversation and the companion profile live in the
+ * browser; replies come from /api/chat (OpenAI, or labeled demo mode).
+ */
 export default function ChatPage() {
-  return (
-    <ComingSoon title="Your companion is saved." milestone="Chat arrives on Day 5" backHref="/onboarding?step=plan" backLabel="Back to plans">
-      <p>Real conversations with your companion are a later milestone of this build.</p>
-    </ComingSoon>
-  );
+  return <ChatApp mode={chatMode()} />;
 }

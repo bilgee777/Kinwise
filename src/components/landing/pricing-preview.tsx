@@ -22,7 +22,7 @@ export function PriceLine({ plan }: { plan: Plan }) {
         <span className="font-display text-5xl">{formatPrice(monthlyEquivalentCents(plan))}</span>
         <span className="text-muted">/ month</span>
       </p>
-      <p className="mt-1 text-sm text-subtle">
+      <p className="mt-1 text-sm text-muted">
         {plan.interval === "year" ? `Billed ${formatPrice(plan.priceCents)} once a year` : "Billed monthly"}
       </p>
     </div>

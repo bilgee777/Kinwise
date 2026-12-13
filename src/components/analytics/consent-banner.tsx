@@ -2,21 +2,28 @@
 
 import { AnimatePresence, m } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { resetConsent, setConsent, useConsent } from "@/lib/consent/consent";
+import { setConsent, useConsent } from "@/lib/consent/consent";
 
 /**
  * Asks before any analytics leave the device. Accept and Decline carry equal
  * weight (no pre-ticked boxes, no dark patterns), and the page stays fully
  * usable while it is open — it is a non-modal region, not a dialog.
+ *
+ * Server-rendered and painted with the page (no entrance animation on first
+ * render): on small screens it is often the largest text in view, so making
+ * it wait for JavaScript would delay LCP. Returning visitors never see it:
+ * `html[data-consent="decided"]` hides it before React loads.
  */
 export function ConsentBanner() {
   const consent = useConsent();
-  const open = consent === "unknown";
+  // null = server render / hydration: render it, CSS decides visibility.
+  const open = consent === null || consent === "unknown";
 
   return (
-    <AnimatePresence>
+    <AnimatePresence initial={false}>
       {open ? (
         <m.section
+          data-consent-banner
           aria-labelledby="consent-title"
           data-testid="consent-banner"
           initial={{ opacity: 0, y: 16 }}
@@ -43,19 +50,5 @@ export function ConsentBanner() {
         </m.section>
       ) : null}
     </AnimatePresence>
-  );
-}
-
-/** Footer link that lets people change their mind at any time. */
-export function PrivacySettingsButton({ className }: { className?: string }) {
-  return (
-    <button
-      type="button"
-      className={className}
-      data-testid="privacy-settings"
-      onClick={resetConsent}
-    >
-      Privacy settings
-    </button>
   );
 }

@@ -4,6 +4,7 @@ import { AnalyticsBootstrap } from "@/components/analytics/analytics-bootstrap";
 import { ConsentBanner } from "@/components/analytics/consent-banner";
 import { MotionProvider } from "@/components/ui/motion-provider";
 import { siteConfig } from "@/config/site";
+import { CONSENT_PRE_PAINT_SCRIPT } from "@/lib/consent/constants";
 import "./globals.css";
 
 // Fonts are self-hosted (no build-time request to Google Fonts) and
@@ -50,7 +51,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geist.variable} ${instrumentSerif.variable}`}>
+    // suppressHydrationWarning: the pre-paint consent script may add data-consent to <html>.
+    <html lang="en" className={`${geist.variable} ${instrumentSerif.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_PRE_PAINT_SCRIPT }} />
+      </head>
       <body className="min-h-dvh">
         <a
           href="#main"

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { setAnalyticsConsent, type ConsentState } from "@/lib/analytics/track";
+import { CONSENT_DECIDED_ATTRIBUTE, CONSENT_STORAGE_KEY, CONSENT_VERSION } from "./constants";
 
 /**
  * Analytics consent, stored on this device only (localStorage).
@@ -10,10 +11,14 @@ import { setAnalyticsConsent, type ConsentState } from "@/lib/analytics/track";
  *
  * Versioned: bumping CONSENT_VERSION (e.g. when a new analytics vendor is
  * added) asks everyone again.
+ *
+ * The banner is server-rendered. A pre-paint script (constants.ts) marks
+ * <html data-consent="decided"> for returning visitors so CSS hides it before
+ * React loads; `apply()` keeps that attribute in sync afterwards.
  */
 
-const STORAGE_KEY = "soulsync:consent";
-export const CONSENT_VERSION = 1;
+const STORAGE_KEY = CONSENT_STORAGE_KEY;
+export { CONSENT_VERSION };
 
 interface StoredConsent {
   v: number;
@@ -37,12 +42,17 @@ function read(): ConsentState {
   }
 }
 
+/** Applies a state to the tracking gate and the pre-paint marker on <html>. */
+function apply(state: ConsentState) {
+  cache = state;
+  setAnalyticsConsent(state);
+  if (state === "unknown") document.documentElement.removeAttribute(CONSENT_DECIDED_ATTRIBUTE);
+  else document.documentElement.setAttribute(CONSENT_DECIDED_ATTRIBUTE, "decided");
+}
+
 function getSnapshot(): ConsentState {
-  if (cache === null) {
-    cache = read();
-    setAnalyticsConsent(cache);
-  }
-  return cache;
+  if (cache === null) apply(read());
+  return cache as ConsentState;
 }
 
 function emit() {
@@ -53,8 +63,7 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
     if (e.key !== STORAGE_KEY) return;
-    cache = read();
-    setAnalyticsConsent(cache);
+    apply(read());
     emit();
   };
   window.addEventListener("storage", onStorage);
@@ -71,8 +80,7 @@ export function setConsent(analytics: boolean): void {
   } catch {
     /* storage unavailable: the decision still applies to this page view */
   }
-  cache = analytics ? "granted" : "denied";
-  setAnalyticsConsent(cache);
+  apply(analytics ? "granted" : "denied");
   emit();
 }
 
@@ -83,8 +91,7 @@ export function resetConsent(): void {
   } catch {
     /* ignore */
   }
-  cache = "unknown";
-  setAnalyticsConsent(cache);
+  apply("unknown");
   emit();
 }
 

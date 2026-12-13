@@ -62,6 +62,11 @@ flowchart LR
 | **First-party collector next to GA4/Amplitude** | The dashboard needs raw, per-session events it can trust; third-party tools sample, delay and can be ad-blocked. The collector validates every record with an exact schema and deduplicates by `event_id`. |
 | **Synthetic demo data, labeled and separate** | A portfolio dashboard with no traffic shows nothing. A seeded generator feeds the public view; real events are a separate source (`?data=live`), protected by an access key in production. They are never mixed. |
 | **Dashboard computed on the server from raw events** | `computeDashboard()` is a pure function (unit-tested); the page passes it records from either source. Charts are small hand-written SVG components: no chart library, no client JS for the data itself, only for tooltips. |
+| **Stateless chat API, conversation in the browser** | Each request carries the companion profile and the last 20 messages; the server stores nothing and OpenAI is called with `store: false`. No database or account needed, and nothing personal to breach. The profile is validated against the onboarding enums and name rule, so it cannot inject instructions into the system prompt. |
+| **Streaming plain text, not a protocol** | `/api/chat` returns `text/plain` chunks. The client reads them with `ReadableStream`, with no SDK in the browser. OpenAI, demo and safety replies all stream the same way, so the UI has one code path. |
+| **Deterministic safety reply** | Messages that clearly signal self-harm get a fixed, reviewed reply with real resources before any model call, in both modes. Narrow patterns, with tests for false positives. |
+| **Consent banner server-rendered + pre-paint script** | On mobile the banner is often the LCP element. Rendering it only after hydration (or deferring it) delays LCP. A 1-line script in `<head>` marks `<html data-consent="decided">` for returning visitors, and CSS hides it before first paint. |
+| **`contain: paint` on table scrollers** | Without it, mobile Chrome widened the layout viewport to fit wide tables, even inside `overflow-x: auto`, and pages zoomed out. Found through a Lighthouse layout shift on a fixed element. |
 | **Statistics written out, not imported** | z-test, CI, sample size and SRM are about 150 lines, checked against SciPy/statsmodels. No dependency, and every formula is readable in review. |
 
 ## Folder structure
@@ -77,7 +82,8 @@ src/
     api/events/        First-party analytics collector (validated, deduplicated, rate-limited)
     lp/[variant]/      Statically prerendered landing variants (reached via proxy rewrite)
     dashboard/         Growth dashboard (synthetic demo or live data)
-    chat/              Labeled placeholder until Day 5
+    chat/              Companion chat (client app; mode decided on the server)
+    api/chat/          Streams replies: OpenAI, demo or safety
     fonts/             Self-hosted woff2 + OFL licenses
   components/
     ui/                Design-system primitives (Button, Container, Section, Reveal)
@@ -85,6 +91,7 @@ src/
     landing/           Landing page sections + LandingPage (one variant) + view/exposure tracker
     analytics/         Consent banner, analytics bootstrap
     dashboard/         KPI tiles, experiment panel, SVG charts, filters, tooltip
+    chat/              Chat app: conversation, composer, streaming, errors
     onboarding/        Flow controller, steps, companion stage, progress, preview chat
     billing/, pricing/ Checkout button, order summary, simulated payment form, comparison table
   config/              Typed content: site, plans, experiments, faq, preview script, onboarding options
@@ -93,6 +100,7 @@ src/
     consent/           Consent store (localStorage, useSyncExternalStore)
     experiments/       Variant assignment, statistics (+ tests)
     dashboard/         Metrics, synthetic dataset, formatting, access control (+ tests)
+    chat/              Request contract, persona prompt, safety, demo replies, OpenAI streaming, browser store (+ tests)
     http/              Same-origin check, JSON helpers, rate limiter
     onboarding/        State model, validation, localStorage store, preview replies (+ tests)
     billing/           Checkout, simulated sessions, fulfillment, webhook processing, storage (+ tests)
@@ -100,7 +108,7 @@ src/
   proxy.ts             A/B assignment + rewrite, dashboard access (Basic auth)
 tests/e2e/             Playwright specs (desktop + mobile projects)
 supabase/migrations/   SQL schema (subscriptions, webhook idempotency, analytics events, RLS)
-docs/                  Architecture, roadmap, analytics events, A/B methodology
+docs/                  Architecture, roadmap, analytics, A/B methodology, case study, demo script, interview Q&A, deployment
 ```
 
 ## Onboarding flow

@@ -124,7 +124,7 @@ export function ExperimentPanel({ report }: { report: ExperimentReport }) {
         </div>
       </dl>
 
-      <div className="mt-6 overflow-x-auto">
+      <div className="table-scroll mt-6" tabIndex={0} role="region" aria-label="A/B results table">
         <table className="w-full min-w-[44rem] border-collapse text-sm">
           <caption className="sr-only">Conversion rates by variant with relative uplift, 95% confidence interval and p-value</caption>
           <thead>

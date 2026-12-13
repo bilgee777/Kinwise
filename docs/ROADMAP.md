@@ -13,10 +13,10 @@ Legend: `[x]` done and verified · `[~]` partial · `[ ]` not started
 | 5 | A/B testing engine | **Done (Day 4)** | `proxy.ts` 50/50 cookie assignment (no flicker, static variants), exposure tracking, z-test / CI / sample size / SRM, documented decision rule |
 | 6 | Analytics integration | **Done (Day 4)** | Consent banner gates GA4, Amplitude and the first-party `/api/events` collector (validated, deduplicated, rate-limited, Postgres) |
 | 7 | Growth dashboard | **Done (Day 4)** | `/dashboard`: KPIs, funnel, A/B comparison, trends, device and entry-point breakdowns, filters; labeled synthetic demo data, live data behind an access key |
-| 8 | AI companion chat | Not started | Scripted previews only (labeled) |
-| 9 | Engineering quality | Partial | Strict TS, lint, SEO, a11y, measured Lighthouse; monitoring later |
-| 10 | Testing | Partial | Landing, onboarding, checkout, webhook, assignment, consent, collector API, dashboard (unit + E2E); load and visual regression not covered |
-| 11 | Portfolio deliverables | Partial | README, architecture, roadmap, analytics docs; rest on Day 5 |
+| 8 | AI companion chat | **Done (Day 5)** | `/chat` with the onboarding companion; OpenAI streaming or labeled demo mode; stateless API, rate limits, safety reply |
+| 9 | Engineering quality | Partial | Strict TS, lint, SEO, a11y, security headers, Lighthouse measured per page; no error monitoring or CSP yet |
+| 10 | Testing | Done | Landing, onboarding, checkout, webhook, assignment, consent, collector, dashboard, chat (unit + E2E, desktop + mobile); load and visual regression not covered |
+| 11 | Portfolio deliverables | Partial | README, architecture, analytics, A/B methodology, case study, demo script, interview Q&A, deployment guide; the Vercel deploy itself is done by the owner (see below) |
 
 ## Day 1 — Architecture, design system, landing page
 - [x] Next.js 16 App Router, TypeScript strict, Tailwind v4, ESLint
@@ -33,7 +33,7 @@ Legend: `[x]` done and verified · `[~]` partial · `[ ]` not started
   - Desktop: Performance 100 · Accessibility 100 · Best Practices 100 · SEO 100 (LCP 0.7 s, CLS 0)
   - Mobile (simulated slow 4G): Performance 88–90 · Accessibility 100 · Best Practices 100 · SEO 100 (LCP 2.9–3.2 s, TBT 280 ms, CLS 0)
   - Optimization applied: `LazyMotion` + `m` components (mobile TBT 600 ms → 280 ms)
-  - Open item for Day 5: mobile LCP render delay (display font swap on the hero `h1`)
+  - Open item for Day 5: mobile LCP render delay (display font swap on the hero `h1`). Day 5: Lighthouse reports the hero LCP as text with no load delay, so the font is not what delays it; see the Day 5 measurements
 
 ## Day 2 — Personalized onboarding funnel
 - [x] Baseline check before changes: build, lint, typecheck all clean — no blocking issues
@@ -52,7 +52,7 @@ Legend: `[x]` done and verified · `[~]` partial · `[ ]` not started
 - [x] Analytics: anonymous session context, runtime privacy guard, onboarding events, `computeOnboardingFunnel()`
 - [x] Unit tests (Vitest): 23 passing — state transitions, validation, parsing, privacy guard, funnel math
 - [x] E2E (Playwright): 30 passing — 7 landing + 8 onboarding scenarios, each on desktop + mobile
-- [ ] Lighthouse re-measured for `/onboarding` (planned for Day 5 performance pass)
+- [x] Lighthouse re-measured for `/onboarding` (Day 5: mobile 94–96, desktop 100)
 
 ## Day 3 — Plans, checkout, backend
 - [x] Baseline before changes: Day 2 fix verified — full E2E suite 3× green, the previously flaky pricing → onboarding test 50/50
@@ -85,7 +85,31 @@ Legend: `[x]` done and verified · `[~]` partial · `[ ]` not started
 - [ ] Not verified here: real GA4, Amplitude and Supabase projects (no keys or network in the build environment). Providers follow the official SDK APIs; the first-party collector is tested end to end with the memory store
 
 ## Day 5 — Quality, docs, deploy
-- [ ] Chat page: OpenAI server route, rate limit, demo mode
-- [ ] Lighthouse measured (report real numbers)
-- [ ] README, A/B methodology, case study, demo script, interview Q&A
-- [ ] Vercel deployment
+- [x] Chat `/chat`: talks as the companion built in onboarding (name, personality, style, interests); empty state that links to onboarding when there is none
+- [x] `/api/chat`: stateless (profile + last 20 messages per request), strict validation, same-origin, 48 KB cap, 8/min + 60/h per client; streams plain text
+- [x] OpenAI Responses API (streaming, `store: false`, model via `OPENAI_MODEL`, default `gpt-6-luna`); upstream errors become clean 502/503 without logging message text
+- [x] Demo mode without a key: scripted, personality- and style-aware replies, labeled in the UI and honest about being scripted
+- [x] Safety: a fixed reply with emergency and helpline guidance for messages that clearly signal self-harm, in both modes, before any model call
+- [x] Conversation stored in the browser only, with a two-step clear; stop button, retry on failure, Enter to send, Shift+Enter for a new line
+- [x] Analytics schema v5: `chat_viewed`, `chat_message_sent`, `chat_reply_received`, `chat_reply_failed`: counts and timings only (v4 records still accepted)
+- [x] Consent banner: server-rendered and hidden for returning visitors by a pre-paint script. It is the mobile LCP element on most pages, so it now paints with the page instead of waiting for JS
+- [x] Bug fixed: wide tables (pricing comparison, dashboard) made mobile Chrome widen the layout viewport to ~540–600 px. Fixed with `contain: paint` on the scroll wrappers; CLS on `/dashboard` mobile 0.15 → 0
+- [x] Accessibility: low-contrast price note on `/pricing` fixed (a11y 96 → 100); scrollable tables are focusable labeled regions
+- [x] Security headers (`nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, HSTS), `X-Powered-By` removed
+- [x] Unit tests: 109 passing (40 new: chat request parsing, persona, safety patterns incl. false positives, demo replies, stored-chat parsing, chat events, `/api/chat` route with a mocked OpenAI SDK, rate limit)
+- [x] E2E: 94 passing (+ 8 API-only tests skipped on mobile), 2 full runs: chat (empty state, suggested + typed messages, privacy of the event stream, persistence + clear, crisis reply, error + retry, API limits), mobile viewport width on 6 pages (verified to fail without the fix), consent banner before JavaScript, onboarding → chat with the same companion
+- [x] Docs: [case study](CASE_STUDY.md), [demo script](DEMO_SCRIPT.md), [interview Q&A](INTERVIEW_QA.md), [deployment guide](DEPLOYMENT.md)
+- [x] Lighthouse 12.8, production build, local, simulated throttling. Mobile: 3 runs per page; desktop: 1 run (2 for `/`). Scores are Performance / Accessibility / Best Practices / SEO:
+
+  | Page | Mobile performance (median, range) | Mobile LCP | Desktop | Other scores |
+  | --- | --- | --- | --- | --- |
+  | `/` | 83 (78–85) | 3.2–3.4 s | 100 (LCP 0.6 s) | 100 / 100 / 100 |
+  | `/onboarding` | 96 (94–96) | 2.3–2.9 s | 100 | 100 / 100 / 63* |
+  | `/pricing` | 96 (95–98) | 2.3–2.8 s | 100 | 100 / 100 / 100 |
+  | `/chat` (new visitor: empty state) | 95 (95–96) | 1.5–2.9 s | 100 | 100 / 100 / 63* |
+  | `/dashboard` | 93 (93) | 3.1 s | 100 | 100 / 100 / 63* |
+
+  \* SEO 63 only because these pages are `noindex` on purpose (personal flow, app pages); every other SEO audit passes. CLS is 0 on every page.
+- [ ] **Open: landing mobile performance regressed** from 93 (median, Day 3 build measured on the same machine today) to 83. Ruled out by experiment: the A/B rewrite, the analytics bootstrap, the consent banner and the view tracker (removing each left the score unchanged). The hydration long task is longer (~170 ms → ~300–400 ms simulated), but a real 4× CPU profile shows only +70 ms of JavaScript, so Lighthouse's simulation amplifies it. Next step: measure on the real deployment with PageSpeed Insights and profile hydration
+- [ ] **Vercel deployment: to be done by the owner.** This build environment has no Vercel account or network access to it. Steps and environment variables are in [DEPLOYMENT.md](DEPLOYMENT.md)
+- [ ] Not verified here: real OpenAI replies (no key or network access). The route is tested against a mocked SDK that follows the official streaming event types

@@ -244,6 +244,8 @@ test.describe("Onboarding funnel", () => {
     await expect(continueBtn(page)).toContainText("Start free with Pip");
     await continueBtn(page).click();
     await expect(page).toHaveURL(/\/chat$/);
+    // The companion made in onboarding is the one you chat with.
+    await expect(page.getByTestId("chat-companion-name")).toHaveText("Pip");
 
     const all = await events(page);
     expect(all.find((e) => e.name === "onboarding_started")?.props).toMatchObject({

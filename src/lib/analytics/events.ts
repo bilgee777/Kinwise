@@ -16,12 +16,17 @@ import type { OnboardingStepId, PersonalityId, StyleId } from "@/config/onboardi
 import type { PlanId } from "@/config/plans";
 import type { OrbPalette } from "@/components/brand/companion-orb";
 
-export const EVENT_SCHEMA_VERSION = 4;
+export const EVENT_SCHEMA_VERSION = 5;
+/** Versions the collector still accepts. v5 only added chat events, so v4 records are still valid. */
+export const SUPPORTED_SCHEMA_VERSIONS: readonly number[] = [4, 5];
 
 export type CtaLocation = "nav" | "hero" | "pricing" | "final_cta" | "mobile_nav";
 export type EntryPoint = CtaLocation | "direct";
 export type DeviceType = "mobile" | "tablet" | "desktop";
 export type PaywallSource = "onboarding" | "pricing_page";
+export type ChatMode = "openai" | "demo";
+/** Bounded — never the raw error. */
+export type ChatFailureReason = "rate_limited" | "invalid" | "upstream_error" | "network_error";
 export type CheckoutMode = "stripe_test" | "simulated";
 /** Bounded failure reasons — never a raw error message, which could contain anything. */
 export type CheckoutFailureReason =
@@ -67,6 +72,13 @@ export interface AnalyticsEventMap {
   checkout_canceled: { plan_id: PlanId; mode: CheckoutMode };
   /** Fired on the success page after the server verified the payment. */
   checkout_completed: { plan_id: PlanId; mode: CheckoutMode };
+
+  // Companion chat — counts and timings only, never message text
+  chat_viewed: { mode: ChatMode; has_companion: boolean };
+  /** turn_index: 1 for the first message the visitor sends in this conversation. */
+  chat_message_sent: { mode: ChatMode; turn_index: number; suggested: boolean };
+  chat_reply_received: { mode: ChatMode; turn_index: number; latency_ms: number };
+  chat_reply_failed: { mode: ChatMode; reason: ChatFailureReason };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;

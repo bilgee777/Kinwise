@@ -2,7 +2,7 @@ import { HERO_EXPERIMENT_KEY, HERO_VARIANTS } from "@/config/experiments";
 import { PALETTES, PERSONALITIES, STEP_IDS, STYLES } from "@/config/onboarding";
 import { plans } from "@/config/plans";
 import {
-  EVENT_SCHEMA_VERSION,
+  SUPPORTED_SCHEMA_VERSIONS,
   type AnalyticsEventMap,
   type AnalyticsEventName,
   type AnalyticsRecord,
@@ -37,6 +37,7 @@ const STEP = oneOf(STEP_IDS);
 const MODE = oneOf(["stripe_test", "simulated"]);
 const CTA_LOCATION = oneOf(["nav", "hero", "pricing", "final_cta", "mobile_nav"]);
 const ENTRY_POINT = oneOf(["nav", "hero", "pricing", "final_cta", "mobile_nav", "direct"]);
+const CHAT_MODE = oneOf(["openai", "demo"]);
 const PAYWALL_SOURCE = oneOf(["onboarding", "pricing_page"]);
 const STEP_PROPS = { step_id: STEP, step_index: int(0, 20), total_steps: int(1, 20) };
 const HOUR_MS = 3_600_000;
@@ -78,6 +79,12 @@ export const EVENT_PROP_SCHEMAS = {
   },
   checkout_canceled: { required: { plan_id: PLAN, mode: MODE } },
   checkout_completed: { required: { plan_id: PLAN, mode: MODE } },
+  chat_viewed: { required: { mode: CHAT_MODE, has_companion: bool } },
+  chat_message_sent: { required: { mode: CHAT_MODE, turn_index: int(1, 500), suggested: bool } },
+  chat_reply_received: { required: { mode: CHAT_MODE, turn_index: int(1, 500), latency_ms: int(0, 10 * 60_000) } },
+  chat_reply_failed: {
+    required: { mode: CHAT_MODE, reason: oneOf(["rate_limited", "invalid", "upstream_error", "network_error"]) },
+  },
 } satisfies Record<AnalyticsEventName, PropSchema>;
 
 const ID = /^[A-Za-z0-9_-]{8,64}$/;
@@ -105,7 +112,7 @@ function validContext(ctx: unknown, now: number): ctx is EventContext {
   if (typeof path !== "string" || !PATH.test(path)) return false;
   if (!oneOf(["mobile", "tablet", "desktop"])(device_type)) return false;
   if (hero_variant !== null && !VARIANT(hero_variant)) return false;
-  if (schema_version !== EVENT_SCHEMA_VERSION) return false;
+  if (typeof schema_version !== "number" || !SUPPORTED_SCHEMA_VERSIONS.includes(schema_version)) return false;
   if (typeof timestamp !== "string") return false;
   const t = Date.parse(timestamp);
   // Allow for clock skew and delayed (beacon) delivery, but not arbitrary dates.

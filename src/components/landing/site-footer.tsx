@@ -1,4 +1,4 @@
-import { PrivacySettingsButton } from "@/components/analytics/consent-banner";
+import { PrivacySettingsButton } from "@/components/analytics/privacy-settings-button";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/layout";
 import { navLinks, siteConfig } from "@/config/site";

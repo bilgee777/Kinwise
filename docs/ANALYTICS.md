@@ -1,6 +1,6 @@
 # Analytics events
 
-Source of truth: [`src/lib/analytics/events.ts`](../src/lib/analytics/events.ts). Schema version: **4** (Day 4: `hero_variant` added to the context. Day 3: checkout events finalized, `checkout_canceled` added, `subscription_created` removed — subscriptions are a server-side fact stored in Postgres, not a browser event).
+Source of truth: [`src/lib/analytics/events.ts`](../src/lib/analytics/events.ts). Schema version: **5** (Day 5: chat events added; the collector still accepts v4 records, whose shapes did not change. Day 4: `hero_variant` added to the context. Day 3: checkout events finalized, `checkout_canceled` added, `subscription_created` removed — subscriptions are a server-side fact stored in Postgres, not a browser event).
 
 ## How tracking works
 
@@ -21,7 +21,7 @@ component ──track(name, props)──▶ sanitizeProps() ──▶ + EventCon
 
 ## Consent
 
-- The banner appears on first visit. It is non-modal, and Accept and Decline carry equal weight. The choice is stored in `localStorage` (`soulsync:consent`, versioned) and can be changed from the footer ("Privacy settings").
+- The banner is server-rendered and appears on first visit. A pre-paint script in `<head>` marks `<html data-consent="decided">` for returning visitors, so CSS hides it before React loads (no flash, and no waiting for JS: on mobile it is often the LCP element). It is non-modal, and Accept and Decline carry equal weight. The choice is stored in `localStorage` (`soulsync:consent`, versioned) and can be changed from the footer ("Privacy settings").
 - Providers that send data off the device are marked `requiresConsent`. Until the visitor chooses, their records wait in a bounded buffer (200). Accept flushes the buffer, so the session that accepted is complete. Decline drops it.
 - The window bus and the development console stay local and always run (tests rely on the bus).
 - GA4's script is injected only after consent, with `send_page_view: false` (page views are our own events). Amplitude is lazy-loaded with autocapture, IP tracking and remote config off, and uses `session_id` as its device ID.
@@ -37,7 +37,7 @@ component ──track(name, props)──▶ sanitizeProps() ──▶ + EventCon
 | Store unavailable | 503 |
 | Otherwise | 202 `{ accepted, rejected, stored }` |
 
-Each record is validated on its own against an exact per-event property schema (`schema.ts`): required and optional keys, enums, ranges, ID and path formats, `schema_version === 4`, and a timestamp no more than 24 h old or 5 min in the future. Invalid records are counted as `rejected` and never stored. The context is rebuilt field by field, so unknown keys can't ride along. `event_id` is the primary key, so a retried batch is stored once.
+Each record is validated on its own against an exact per-event property schema (`schema.ts`): required and optional keys, enums, ranges, ID and path formats, a supported `schema_version` (4 or 5), and a timestamp no more than 24 h old or 5 min in the future. Invalid records are counted as `rejected` and never stored. The context is rebuilt field by field, so unknown keys can't ride along. `event_id` is the primary key, so a retried batch is stored once.
 
 Storage is the `analytics_events` table ([migration](../supabase/migrations/20261214000000_analytics_events.sql), RLS on, service role only) when Supabase is configured, otherwise an in-memory store capped at 50,000 records.
 
@@ -65,6 +65,12 @@ Companion names, chat messages, chosen interests (only the **count**), free-text
 | `checkout_failed` | Checkout could not start, or the payment failed | `plan_id`, `reason` (`card_declined`, `session_expired`, `unavailable`, `server_error`, `network_error`) |
 | `checkout_canceled` | Cancel page reached (user left Stripe / the simulated page) | `plan_id`, `mode` |
 | `checkout_completed` | Success page, **after the server verified the payment** — once per checkout session, reloads don't count | `plan_id`, `mode` |
+| `chat_viewed` | `/chat` loaded | `mode` (`openai`, `demo`), `has_companion` |
+| `chat_message_sent` | Visitor sent a message | `mode`, `turn_index` (1 = first message of the conversation), `suggested` (a suggestion chip was used) |
+| `chat_reply_received` | Reply finished streaming | `mode`, `turn_index`, `latency_ms` |
+| `chat_reply_failed` | No reply | `mode`, `reason` (`rate_limited`, `invalid`, `upstream_error`, `network_error`) |
+
+Chat events never carry message text, its length or the companion's name. An E2E test asserts that a typed message never appears in the event stream.
 
 `checkout_failed.reason` is a bounded enum on purpose: raw error messages can contain anything (including payment details) and never reach analytics.
 

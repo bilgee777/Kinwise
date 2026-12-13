@@ -30,7 +30,7 @@ function Cell({ value }: { value: ComparisonValue }) {
  */
 export function ComparisonTable() {
   return (
-    <div className="overflow-x-auto rounded-(--radius-card) border border-line" tabIndex={0} aria-labelledby="compare-title">
+    <div className="table-scroll rounded-(--radius-card) border border-line" tabIndex={0} role="region" aria-labelledby="compare-title">
       <table className="w-full min-w-[36rem] border-collapse text-sm">
         <caption className="sr-only">Feature comparison of the Free, Plus Monthly and Plus Annual plans</caption>
         <thead>

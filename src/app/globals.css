@@ -97,6 +97,21 @@
       var(--color-night);
   }
 
+  /* Horizontal scroller for wide tables on small screens. `contain: paint`
+     matters: without it, mobile Chrome widened the layout viewport to the
+     table's width (the page zoomed out to ~600px on a 412px phone), even
+     though the table was inside an overflow container. */
+  .table-scroll {
+    overflow-x: auto;
+    contain: paint;
+  }
+
   .text-balance { text-wrap: balance; }
   .text-pretty { text-wrap: pretty; }
+}
+
+/* Returning visitors: hide the server-rendered consent banner before React
+   loads (the attribute is set by a pre-paint script in the root layout). */
+html[data-consent="decided"] [data-consent-banner] {
+  display: none;
 }

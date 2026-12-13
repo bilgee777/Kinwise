@@ -63,7 +63,7 @@ const reflectiveTail: Record<PersonalityId, string> = {
 };
 
 /** Applies the communication style to a reply. */
-function applyStyle(text: string, style: StyleId, personality: PersonalityId): string {
+export function applyStyle(text: string, style: StyleId, personality: PersonalityId): string {
   if (style === "casual") {
     // First sentence only, relaxed casing.
     const first = text.match(/^.+?[.!?](\s|$)/)?.[0]?.trim() ?? text;
