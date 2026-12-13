@@ -1,27 +1,59 @@
 /**
- * Typed analytics event catalogue.
+ * Typed analytics event catalogue — the single contract between the UI,
+ * analytics providers (GA4, Amplitude), and the growth dashboard.
  *
- * Every event name maps to exactly one property shape, so
- * `track("cta_clicked", { ... })` fails to compile if a property is missing
- * or misspelled. Properties are deliberately limited to non-sensitive,
- * product-level data: no message content, no free-text answers, no payment data.
+ * Rules:
+ * 1. Every event name maps to exactly one property shape. A missing or
+ *    misspelled property is a compile error.
+ * 2. Properties are bounded enums, IDs, counts, and durations only.
+ *    No free text: no companion names, no chat messages, no interest lists,
+ *    no payment data. (`sanitizeProps` in track.ts enforces this at runtime too.)
+ * 3. Changing a property shape means bumping EVENT_SCHEMA_VERSION.
  */
 
-import type { PlanId } from "@/config/plans";
 import type { HeroVariantId } from "@/config/experiments";
+import type { OnboardingStepId, PersonalityId, StyleId } from "@/config/onboarding";
+import type { PlanId } from "@/config/plans";
+import type { OrbPalette } from "@/components/brand/companion-orb";
+
+export const EVENT_SCHEMA_VERSION = 2;
 
 export type CtaLocation = "nav" | "hero" | "pricing" | "final_cta" | "mobile_nav";
+export type EntryPoint = CtaLocation | "direct";
+export type DeviceType = "mobile" | "tablet" | "desktop";
+export type PaywallSource = "onboarding" | "pricing_page";
+
+interface StepProps {
+  step_id: OnboardingStepId;
+  /** 0-based position in the funnel. */
+  step_index: number;
+  total_steps: number;
+}
 
 export interface AnalyticsEventMap {
+  // Acquisition
   landing_page_viewed: { variant: HeroVariantId };
   experiment_exposed: { experiment_key: string; variant: HeroVariantId };
   cta_clicked: { location: CtaLocation; variant: HeroVariantId; plan_id?: PlanId };
-  onboarding_started: Record<string, never>;
-  onboarding_step_completed: { step_id: string; step_index: number };
-  onboarding_completed: { duration_ms: number };
-  companion_created: { personality: string; communication_style: string };
-  paywall_viewed: { source: string };
-  plan_selected: { plan_id: PlanId };
+
+  // Onboarding funnel
+  onboarding_started: { entry_point: EntryPoint; intended_plan_id?: PlanId; resumed: boolean };
+  onboarding_step_viewed: StepProps;
+  onboarding_step_completed: StepProps & { time_on_step_ms: number; selection_count?: number };
+  onboarding_step_back: { from_step_id: OnboardingStepId; to_step_id: OnboardingStepId };
+  onboarding_validation_failed: { step_id: OnboardingStepId };
+  onboarding_completed: { duration_ms: number; total_steps: number };
+  companion_created: {
+    personality: PersonalityId;
+    communication_style: StyleId;
+    palette: OrbPalette;
+    /** Count only — which interests were chosen is a personal answer. */
+    interest_count: number;
+  };
+
+  // Monetization
+  paywall_viewed: { source: PaywallSource };
+  plan_selected: { plan_id: PlanId; source: PaywallSource; preselected: boolean };
   checkout_started: { plan_id: PlanId; mode: "stripe_test" | "simulated" };
   checkout_completed: { plan_id: PlanId; mode: "stripe_test" | "simulated" };
   checkout_failed: { plan_id: PlanId; reason: string };
@@ -29,3 +61,21 @@ export interface AnalyticsEventMap {
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;
+
+/** Metadata attached to every event by track(). Anonymous by design. */
+export interface EventContext {
+  event_id: string;
+  /** Random per-tab session ID. Not linked to any identity. */
+  session_id: string;
+  /** ISO 8601. */
+  timestamp: string;
+  path: string;
+  device_type: DeviceType;
+  schema_version: number;
+}
+
+export interface AnalyticsRecord<E extends AnalyticsEventName = AnalyticsEventName> {
+  name: E;
+  props: AnalyticsEventMap[E];
+  context: EventContext;
+}

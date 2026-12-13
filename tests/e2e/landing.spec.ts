@@ -9,12 +9,12 @@ test.describe("Landing page", () => {
     await expect(page.getByTestId("hero-headline")).toBeVisible();
     const cta = page.getByTestId("hero-cta");
     await expect(cta).toBeVisible();
-    await expect(cta).toHaveAttribute("href", "/onboarding");
+    await expect(cta).toHaveAttribute("href", "/onboarding?from=hero");
   });
 
   test("primary CTA navigates to onboarding", async ({ page }) => {
     await page.getByTestId("hero-cta").click();
-    await expect(page).toHaveURL(/\/onboarding$/);
+    await expect(page).toHaveURL(/\/onboarding\?step=interests$/);
   });
 
   test("interactive preview responds in the selected personality", async ({ page }) => {

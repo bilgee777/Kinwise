@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/layout";
 import type { HeroVariantId } from "@/config/experiments";
-import { navLinks, ONBOARDING_PATH } from "@/config/site";
+import { navLinks, onboardingHref } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { TrackedCta } from "./tracked-cta";
 
@@ -58,7 +58,7 @@ export function SiteHeader({ variant }: { variant: HeroVariantId }) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <TrackedCta href={ONBOARDING_PATH} location="nav" experimentVariant={variant}>
+          <TrackedCta href={onboardingHref({ from: "nav" })} location="nav" experimentVariant={variant}>
             Get started
           </TrackedCta>
           <button
@@ -99,7 +99,7 @@ export function SiteHeader({ variant }: { variant: HeroVariantId }) {
                 </a>
               ))}
               <TrackedCta
-                href={ONBOARDING_PATH}
+                href={onboardingHref({ from: "mobile_nav" })}
                 location="mobile_nav"
                 experimentVariant={variant}
                 size="lg"

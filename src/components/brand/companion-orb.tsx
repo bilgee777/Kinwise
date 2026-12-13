@@ -35,7 +35,7 @@ export function CompanionOrb({ palette = "lavender", className, animated = true,
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className={cn("size-16", animated && "animate-breathe", className)}
+      className={cn(animated && "animate-breathe", className)}
     >
       <defs>
         <radialGradient id={`${id}-body`} cx="38%" cy="32%" r="75%">

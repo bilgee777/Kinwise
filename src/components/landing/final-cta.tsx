@@ -1,7 +1,7 @@
 import { CompanionOrb } from "@/components/brand/companion-orb";
 import { Container, Section } from "@/components/ui/layout";
 import type { HeroVariantId } from "@/config/experiments";
-import { ONBOARDING_PATH } from "@/config/site";
+import { onboardingHref } from "@/config/site";
 import { TrackedCta } from "./tracked-cta";
 
 export function FinalCta({ variant, label }: { variant: HeroVariantId; label: string }) {
@@ -13,7 +13,7 @@ export function FinalCta({ variant, label }: { variant: HeroVariantId; label: st
           Your companion is <em className="text-lavender">a few taps away.</em>
         </h2>
         <p className="mt-5 max-w-md text-lg text-muted">Free to start. Takes about two minutes.</p>
-        <TrackedCta href={ONBOARDING_PATH} location="final_cta" experimentVariant={variant} size="lg" className="mt-9">
+        <TrackedCta href={onboardingHref({ from: "final_cta" })} location="final_cta" experimentVariant={variant} size="lg" className="mt-9">
           {label}
           <span aria-hidden="true">→</span>
         </TrackedCta>

@@ -42,6 +42,12 @@ flowchart LR
 | **Scripted hero preview** | Instant, free per visitor, works without an API key. Clearly labeled. |
 | **Hero text not animated** | The headline is the LCP element; fading it in from opacity 0 would delay LCP. |
 | **`MotionConfig reducedMotion="user"`** | All Framer Motion animations respect the OS reduced-motion setting. |
+| **Onboarding step in the URL (`?step=`) via native `history.pushState`** | One page keeps exit/enter animations working, while browser Back/Forward, reloads and deep links still behave. Next 16 syncs `pushState` with `useSearchParams`. |
+| **`useSyncExternalStore` for persisted onboarding state** | Server render sees `null`, client reads localStorage after hydration — no mismatch, no setState-in-effect flicker, cross-tab sync via the `storage` event. |
+| **Pure state + validation modules** (`lib/onboarding`) | Transitions, validation and the step guard are framework-free and unit-tested; UI and URL guard share one rule set. |
+| **Persisted data is parsed, never trusted** | localStorage can be edited or stale; `parseOnboardingState` drops unknown values and resets on schema version change. |
+| **Native inputs for every choice** | Radios/checkboxes give arrow-key navigation, Space/Enter, and correct roles for free; cards are styled labels. |
+| **Runtime analytics privacy guard** | Types prevent honest mistakes; `sanitizeProps` drops free text and denylisted keys before any provider sees an event. |
 | **Experiment variant passed as props** | The Hero stays presentational. Day 4 moves assignment into `proxy.ts` (Next 16's replacement for middleware) so the variant is decided before render — no flicker. |
 
 ## Folder structure
@@ -49,18 +55,32 @@ flowchart LR
 ```
 src/
   app/                 Routes (App Router). layout.tsx, page.tsx, robots, sitemap, icon
-    onboarding/        Funnel (Day 2; placeholder on Day 1)
+    onboarding/        Onboarding funnel page (Suspense shell)
+    checkout/, chat/   Labeled placeholders until Day 3 / Day 5
     fonts/             Self-hosted woff2 + OFL licenses
   components/
     ui/                Design-system primitives (Button, Container, Section, Reveal)
     brand/             Logo, CompanionOrb (original code-drawn avatar)
     landing/           Landing page sections
-  config/              Typed content: site, plans, experiments, faq, preview script
+    onboarding/        Flow controller, steps, companion stage, progress, preview chat
+  config/              Typed content: site, plans, experiments, faq, preview script, onboarding options
   lib/
-    analytics/         Event catalogue + track()
+    analytics/         Event catalogue, track(), privacy guard, funnel math (+ tests)
+    onboarding/        State model, validation, localStorage store, preview replies (+ tests)
     utils.ts           cn(), formatPrice()
 tests/e2e/             Playwright specs (desktop + mobile projects)
-docs/                  Architecture, roadmap, and (later) analytics + A/B docs
+docs/                  Architecture, roadmap, analytics events (A/B methodology on Day 4)
+
+## Onboarding flow
+
+```mermaid
+flowchart LR
+  I[Interests 1–5] --> P[Personality] --> S[Style] --> C[Name & color] --> V[Preview] --> PL[Plan]
+  PL -- free --> CH[/chat/]
+  PL -- paid --> CO[/checkout?plan=/]
+```
+
+`onboarding_completed` fires when the preview step is completed (the companion is fully defined). The plan step is the paywall, measured separately with `paywall_viewed` and `plan_selected`.
 ```
 
 ## Design system

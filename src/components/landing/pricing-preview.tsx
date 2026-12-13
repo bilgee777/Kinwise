@@ -2,7 +2,7 @@ import { Container, Section, SectionHeading } from "@/components/ui/layout";
 import { Reveal } from "@/components/ui/reveal";
 import type { HeroVariantId } from "@/config/experiments";
 import { annualSavingsPercent, monthlyEquivalentCents, plans, type Plan } from "@/config/plans";
-import { ONBOARDING_PATH } from "@/config/site";
+import { onboardingHref } from "@/config/site";
 import { cn, formatPrice } from "@/lib/utils";
 import { TrackedCta } from "./tracked-cta";
 
@@ -78,7 +78,7 @@ export function PricingPreview({ variant }: { variant: HeroVariantId }) {
                     ))}
                   </ul>
                   <TrackedCta
-                    href={`${ONBOARDING_PATH}?plan=${plan.id}`}
+                    href={onboardingHref({ from: "pricing", plan: plan.id })}
                     location="pricing"
                     experimentVariant={variant}
                     planId={plan.id}

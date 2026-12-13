@@ -1,7 +1,7 @@
 import { Container } from "@/components/ui/layout";
 import { Reveal } from "@/components/ui/reveal";
 import type { HeroCopy, HeroVariantId } from "@/config/experiments";
-import { ONBOARDING_PATH } from "@/config/site";
+import { onboardingHref } from "@/config/site";
 import { CompanionPreview } from "./companion-preview";
 import { TrackedCta } from "./tracked-cta";
 
@@ -29,7 +29,7 @@ export function Hero({ copy, variant }: HeroProps) {
           <p className="mt-6 max-w-xl text-lg text-muted text-pretty sm:text-xl">{copy.subheadline}</p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <TrackedCta href={ONBOARDING_PATH} location="hero" experimentVariant={variant} size="lg" data-testid="hero-cta">
+            <TrackedCta href={onboardingHref({ from: "hero" })} location="hero" experimentVariant={variant} size="lg" data-testid="hero-cta">
               {copy.cta}
               <span aria-hidden="true">→</span>
             </TrackedCta>

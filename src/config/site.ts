@@ -18,5 +18,16 @@ export const navLinks = [
   { href: "#faq", label: "FAQ" },
 ] as const;
 
-/** Entry point of the onboarding funnel (built on Day 2). */
+/** Entry point of the onboarding funnel. */
 export const ONBOARDING_PATH = "/onboarding";
+
+/**
+ * Builds an onboarding link that carries attribution (`from`) and an optional
+ * preselected plan. `from` feeds `onboarding_started.entry_point`, so the
+ * dashboard can compare which landing CTA produces the best onboarding starts.
+ */
+export function onboardingHref({ from, plan }: { from: string; plan?: string }): string {
+  const params = new URLSearchParams({ from });
+  if (plan) params.set("plan", plan);
+  return `${ONBOARDING_PATH}?${params.toString()}`;
+}

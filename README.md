@@ -4,7 +4,7 @@ An AI companion web app built to demonstrate **conversion-focused web funnels**:
 
 > **Portfolio project by Bilge Korkmaz.** Independent work — not affiliated with, endorsed by, or connected to Replika or Luka, Inc. Payments run in Stripe test mode only.
 
-**Status:** Day 1 of 5 complete — see [docs/ROADMAP.md](docs/ROADMAP.md).
+**Status:** Day 2 of 5 complete — see [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 
@@ -27,9 +27,11 @@ npm run dev                  # http://localhost:3000
 | `npm run build` / `npm start` | Production build / serve |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | Playwright (desktop + mobile). Run `npx playwright install chromium` once, or set `PW_CHROMIUM_PATH` to an existing Chrome. Requires `npm run build` first. |
 
 ## Documentation
 
 - [Architecture & decisions](docs/ARCHITECTURE.md)
 - [Roadmap & progress](docs/ROADMAP.md)
+- [Analytics events & funnel metrics](docs/ANALYTICS.md)
