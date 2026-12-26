@@ -1,10 +1,10 @@
-# SoulSync AI — Architecture
+# Kinwise — Architecture
 
 > Independent portfolio project. Not affiliated with Replika or Luka, Inc.
 
 ## Goals
 
-SoulSync demonstrates **web funnel engineering**: a landing page and onboarding flow that turn visitors into subscribers, measured by a typed analytics layer and an A/B testing engine. The AI chat exists to make the funnel real, not as the main focus.
+Kinwise demonstrates **web funnel engineering**: a landing page and onboarding flow that turn visitors into subscribers, measured by a typed analytics layer and an A/B testing engine. The AI chat exists to make the funnel real, not as the main focus.
 
 ## High-level diagram
 

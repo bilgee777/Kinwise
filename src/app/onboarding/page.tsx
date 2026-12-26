@@ -4,7 +4,7 @@ import { OnboardingFlow, OnboardingSkeleton } from "@/components/onboarding/onbo
 
 export const metadata: Metadata = {
   title: "Create your companion",
-  description: "Choose interests, personality, and style to shape your SoulSync companion.",
+  description: "Choose interests, personality, and style to shape your Kinwise companion.",
   robots: { index: false },
 };
 

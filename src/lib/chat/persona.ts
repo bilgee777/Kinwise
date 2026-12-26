@@ -28,7 +28,7 @@ export function buildInstructions(companion: CompanionProfile): string {
   const interests = companion.interests.map((id) => getInterest(id)?.label).filter(Boolean);
 
   return [
-    `You are ${companion.name}, an AI companion in the SoulSync app.`,
+    `You are ${companion.name}, an AI companion in the Kinwise app.`,
     "",
     "## Personality",
     `${personality?.label ?? "Warm"}: ${VOICE[companion.personality]}`,

@@ -33,7 +33,7 @@ export function ConsentBanner() {
           className="fixed inset-x-3 bottom-3 z-50 rounded-(--radius-card) border border-line-strong bg-surface-raised/95 p-5 shadow-2xl backdrop-blur sm:inset-x-auto sm:right-5 sm:bottom-5 sm:max-w-sm"
         >
           <h2 id="consent-title" className="text-sm font-medium">
-            Help improve SoulSync?
+            Help improve Kinwise?
           </h2>
           <p className="mt-2 text-sm text-muted">
             With your OK we measure anonymous usage — which steps people finish, which page version works better. Never

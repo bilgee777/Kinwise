@@ -37,7 +37,7 @@ const STEP_COMPONENTS = {
 } as const;
 
 const ENTRY_POINTS: readonly EntryPoint[] = ["nav", "hero", "pricing", "final_cta", "mobile_nav", "direct"];
-const STARTED_FLAG = "soulsync:onboarding_started";
+const STARTED_FLAG = "kinwise:onboarding_started";
 
 function parseStep(value: string | null): OnboardingStepId | null {
   return STEP_IDS.find((id) => id === value) ?? null;
@@ -249,7 +249,7 @@ export function OnboardingFlow() {
     <div className="bg-aurora flex min-h-dvh flex-col">
       <header className="border-b border-line">
         <Container className="flex h-16 items-center justify-between gap-6">
-          <Link href="/" aria-label="SoulSync home" className="shrink-0 rounded-md">
+          <Link href="/" aria-label="Kinwise home" className="shrink-0 rounded-md">
             <Logo />
           </Link>
           <Link href="/" className="text-sm text-muted transition-colors hover:text-ink">

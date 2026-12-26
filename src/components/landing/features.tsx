@@ -30,7 +30,7 @@ export function Features() {
             id="features-title"
             eyebrow="Features"
             title="Built around the way you talk."
-            description="SoulSync focuses on a few things and does them carefully: personality, tone, and continuity."
+            description="Kinwise focuses on a few things and does them carefully: personality, tone, and continuity."
           />
           <div className="mt-10 hidden gap-3 lg:flex" aria-hidden="true">
             <CompanionOrb palette="amber" className="size-14" />

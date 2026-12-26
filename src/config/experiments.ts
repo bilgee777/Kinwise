@@ -18,7 +18,7 @@ export const HERO_EXPERIMENT_KEY = "hero_headline_v1";
 export const HERO_VARIANTS: readonly HeroVariantId[] = ["A", "B"];
 
 /** Cookie holding the visitor's variant. Contains only "A" or "B" — no identifier. */
-export const HERO_VARIANT_COOKIE = "ss_exp_hero_headline_v1";
+export const HERO_VARIANT_COOKIE = "kw_exp_hero_headline_v1";
 /** Keep the same variant for returning visitors for the length of a typical test. */
 export const HERO_VARIANT_COOKIE_MAX_AGE = 60 * 60 * 24 * 90;
 

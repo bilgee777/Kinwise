@@ -1,6 +1,6 @@
 # Interview Q&A
 
-Likely questions about SoulSync, with answers grounded in the code. File references point to where each answer can be checked.
+Likely questions about Kinwise, with answers grounded in the code. File references point to where each answer can be checked.
 
 ## Experimentation
 

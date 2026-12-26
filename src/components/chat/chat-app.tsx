@@ -197,7 +197,7 @@ function Conversation({ profile, palette, mode }: { profile: CompanionProfile; p
     <main id="main" className="flex h-dvh flex-col bg-night">
       <header className="border-b border-line">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" aria-label="SoulSync home" className="shrink-0 rounded-full p-1">
+          <Link href="/" aria-label="Kinwise home" className="shrink-0 rounded-full p-1">
             <LogoMark />
           </Link>
           <CompanionOrb palette={palette} className="size-10 shrink-0" />

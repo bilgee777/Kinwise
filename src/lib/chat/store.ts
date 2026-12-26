@@ -11,7 +11,7 @@ import { CHAT_LIMITS, cleanText, type ChatRole } from "./conversation";
  * personality or style starts a new one (the `companionKey`).
  */
 
-const STORAGE_KEY = "soulsync:chat";
+const STORAGE_KEY = "kinwise:chat";
 const VERSION = 1;
 
 export interface StoredMessage {

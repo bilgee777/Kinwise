@@ -1,4 +1,4 @@
--- SoulSync AI — Day 3 billing schema.
+-- Kinwise — Day 3 billing schema.
 --
 -- Written for Supabase Postgres. Apply with `supabase db push`, or paste into
 -- the SQL editor. The app talks to these tables only from the server, with the

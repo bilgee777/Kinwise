@@ -20,7 +20,7 @@ export function TrackOnce<E extends AnalyticsEventName>({
   const serialized = JSON.stringify(props);
   useEffect(() => {
     if (onceKey) {
-      const key = `soulsync:once:${event}:${onceKey}`;
+      const key = `kinwise:once:${event}:${onceKey}`;
       try {
         if (window.sessionStorage.getItem(key)) return;
         window.sessionStorage.setItem(key, "1");

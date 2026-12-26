@@ -16,7 +16,7 @@ async function captureAnalytics(page: Page) {
   await page.addInitScript(() => {
     const w = window as unknown as { __events: unknown[] };
     w.__events = JSON.parse(sessionStorage.getItem("__test_events") ?? "[]");
-    window.addEventListener("soulsync:analytics", (e) => {
+    window.addEventListener("kinwise:analytics", (e) => {
       w.__events.push((e as CustomEvent).detail);
       sessionStorage.setItem("__test_events", JSON.stringify(w.__events));
     });

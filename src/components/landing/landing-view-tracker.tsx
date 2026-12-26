@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { HERO_EXPERIMENT_KEY, type HeroVariantId } from "@/config/experiments";
 import { track } from "@/lib/analytics/track";
 
-const EXPOSED_FLAG = `soulsync:exposed:${HERO_EXPERIMENT_KEY}`;
+const EXPOSED_FLAG = `kinwise:exposed:${HERO_EXPERIMENT_KEY}`;
 
 /**
  * Emits `landing_page_viewed` on every load and `experiment_exposed` once

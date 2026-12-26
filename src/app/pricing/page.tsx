@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Plans and pricing",
-  description: "Compare SoulSync's Free, Plus Monthly and Plus Annual plans side by side.",
+  description: "Compare Kinwise's Free, Plus Monthly and Plus Annual plans side by side.",
   alternates: { canonical: "/pricing" },
 };
 

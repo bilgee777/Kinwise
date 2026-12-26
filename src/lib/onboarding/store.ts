@@ -15,7 +15,7 @@ import { initialOnboardingState, parseOnboardingState, type OnboardingState } fr
  * Data stays on this device only. Nothing here is sent to any server.
  */
 
-const STORAGE_KEY = "soulsync:onboarding";
+const STORAGE_KEY = "kinwise:onboarding";
 
 let cache: OnboardingState | null = null;
 const listeners = new Set<() => void>();

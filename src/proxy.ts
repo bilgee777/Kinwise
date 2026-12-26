@@ -27,7 +27,7 @@ export function proxy(request: NextRequest) {
     if (key && searchParams.get("data") === "live" && !isAuthorized(request.headers.get("authorization"), key)) {
       return new NextResponse("Authentication required", {
         status: 401,
-        headers: { "WWW-Authenticate": 'Basic realm="SoulSync dashboard", charset="UTF-8"', "Cache-Control": "no-store" },
+        headers: { "WWW-Authenticate": 'Basic realm="Kinwise dashboard", charset="UTF-8"', "Cache-Control": "no-store" },
       });
     }
     return NextResponse.next();

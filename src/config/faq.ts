@@ -5,9 +5,9 @@ export interface FaqItem {
 
 export const faqItems: readonly FaqItem[] = [
   {
-    question: "Is SoulSync a real product?",
+    question: "Is Kinwise a real product?",
     answer:
-      "SoulSync is a portfolio project built to demonstrate web funnel engineering. It is fully functional as a demo, but payments run in Stripe test mode only and no real charges are ever made.",
+      "Kinwise is a portfolio project built to demonstrate web funnel engineering. It is fully functional as a demo, but payments run in Stripe test mode only and no real charges are ever made.",
   },
   {
     question: "Is my companion a real person?",
@@ -32,6 +32,6 @@ export const faqItems: readonly FaqItem[] = [
   {
     question: "What if I need real help?",
     answer:
-      "If you are in crisis or need support, please contact local emergency services or a qualified professional. SoulSync is not designed for crisis situations.",
+      "If you are in crisis or need support, please contact local emergency services or a qualified professional. Kinwise is not designed for crisis situations.",
   },
 ] as const;

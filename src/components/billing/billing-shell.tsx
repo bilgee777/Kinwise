@@ -18,7 +18,7 @@ export function BillingShell({
     <div className="bg-aurora flex min-h-dvh flex-col">
       <header className="border-b border-line">
         <Container className="flex h-16 items-center justify-between gap-6">
-          <Link href="/" aria-label="SoulSync home" className="shrink-0 rounded-md">
+          <Link href="/" aria-label="Kinwise home" className="shrink-0 rounded-md">
             <Logo />
           </Link>
           {aside}

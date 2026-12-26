@@ -111,13 +111,13 @@ function createSupabaseStore(url: string, key: string): EventStore {
   };
 }
 
-const g = globalThis as typeof globalThis & { __soulsyncEventStore?: EventStore };
+const g = globalThis as typeof globalThis & { __kinwiseEventStore?: EventStore };
 
 export function getEventStore(): EventStore {
-  if (!g.__soulsyncEventStore) {
+  if (!g.__kinwiseEventStore) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-    g.__soulsyncEventStore = url && key ? createSupabaseStore(url, key) : createMemoryStore();
+    g.__kinwiseEventStore = url && key ? createSupabaseStore(url, key) : createMemoryStore();
   }
-  return g.__soulsyncEventStore;
+  return g.__kinwiseEventStore;
 }

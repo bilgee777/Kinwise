@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * SoulSync design tokens.
+ * Kinwise design tokens.
  * Colors are defined once here and exposed to Tailwind via @theme,
  * so components use semantic names (bg-surface, text-muted) instead of hex values.
  */

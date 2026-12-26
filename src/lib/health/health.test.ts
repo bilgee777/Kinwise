@@ -18,8 +18,8 @@ afterEach(() => {
 describe("resolveSiteUrl", () => {
   it("prefers the explicit NEXT_PUBLIC_SITE_URL", () => {
     expect(
-      resolveSiteUrl({ NEXT_PUBLIC_SITE_URL: "https://soulsync.example/", VERCEL_PROJECT_PRODUCTION_URL: "x.vercel.app" }),
-    ).toBe("https://soulsync.example");
+      resolveSiteUrl({ NEXT_PUBLIC_SITE_URL: "https://kinwise.example/", VERCEL_PROJECT_PRODUCTION_URL: "x.vercel.app" }),
+    ).toBe("https://kinwise.example");
   });
 
   it("falls back to Vercel's production host with https", () => {
@@ -56,12 +56,12 @@ describe("buildHealthReport", () => {
     vi.stubEnv("STRIPE_SECRET_KEY", "");
     vi.stubEnv("SIMULATED_CHECKOUT_SECRET", SECRET_VALUE);
     vi.stubEnv("OPENAI_API_KEY", "sk-proj-should-not-appear");
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://soulsync.example");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://kinwise.example");
     const r = await report();
     expect(r.status).toBe("ok");
     expect(r.checkout).toEqual({ mode: "simulated", ready: true });
     expect(r.chat.mode).toBe("openai");
-    expect(r.siteUrl).toEqual({ value: "https://soulsync.example", isLocalhost: false });
+    expect(r.siteUrl).toEqual({ value: "https://kinwise.example", isLocalhost: false });
     const json = JSON.stringify(r);
     expect(json).not.toContain(SECRET_VALUE);
     expect(json).not.toContain("sk-proj");

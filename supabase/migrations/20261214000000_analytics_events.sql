@@ -1,4 +1,4 @@
--- SoulSync AI — Day 4 first-party analytics.
+-- Kinwise — Day 4 first-party analytics.
 --
 -- Raw, anonymous events from /api/events (only after the visitor accepted
 -- analytics). No user ID, no IP address, no free text: props are validated

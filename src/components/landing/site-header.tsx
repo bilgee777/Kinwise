@@ -41,7 +41,7 @@ export function SiteHeader({ variant }: { variant: HeroVariantId }) {
       )}
     >
       <Container className="flex h-16 items-center justify-between">
-        <Link href="/" aria-label="SoulSync home" className="rounded-md">
+        <Link href="/" aria-label="Kinwise home" className="rounded-md">
           <Logo />
         </Link>
 

@@ -95,7 +95,7 @@ async function CheckoutContent({ searchParams }: { searchParams: PageProps<"/che
       </div>
       <p className="mt-4 text-center text-xs text-subtle">
         {mode === "stripe_test"
-          ? "You'll pay on Stripe's hosted page in test mode. Card details never touch SoulSync's servers."
+          ? "You'll pay on Stripe's hosted page in test mode. Card details never touch Kinwise's servers."
           : "No payment provider is connected, so the next screen simulates one. Nothing is charged."}
       </p>
     </>

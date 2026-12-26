@@ -95,20 +95,20 @@ function simulationSecret(): string {
   if (process.env.NODE_ENV === "production") {
     throw new BillingConfigError("Set SIMULATED_CHECKOUT_SECRET (32+ characters) to enable simulated checkout in production.");
   }
-  return "soulsync-local-development-simulation-secret";
+  return "kinwise-local-development-simulation-secret";
 }
 
 // One repository per server process. Kept on globalThis so every route
 // bundle shares the same in-memory store during development and tests.
-const globalForBilling = globalThis as typeof globalThis & { __soulsyncBillingRepo?: BillingRepository };
+const globalForBilling = globalThis as typeof globalThis & { __kinwiseBillingRepo?: BillingRepository };
 
 export function getBillingRepository(): BillingRepository {
-  if (!globalForBilling.__soulsyncBillingRepo) {
+  if (!globalForBilling.__kinwiseBillingRepo) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-    globalForBilling.__soulsyncBillingRepo = url && key ? createSupabaseRepository(url, key) : createMemoryRepository();
+    globalForBilling.__kinwiseBillingRepo = url && key ? createSupabaseRepository(url, key) : createMemoryRepository();
   }
-  return globalForBilling.__soulsyncBillingRepo;
+  return globalForBilling.__kinwiseBillingRepo;
 }
 
 // ---------- Checkout ----------

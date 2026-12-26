@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** Original SoulSync mark: two overlapping rings — two minds in sync. */
+/** Original Kinwise mark: two overlapping rings, two lives that share a space. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("size-7", className)}>
@@ -15,7 +15,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
       <LogoMark />
-      <span className="font-display text-2xl leading-none tracking-tight">SoulSync</span>
+      <span className="font-display text-2xl leading-none tracking-tight">Kinwise</span>
     </span>
   );
 }

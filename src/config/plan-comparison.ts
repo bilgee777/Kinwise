@@ -26,7 +26,7 @@ export const billingFaq: readonly { question: string; answer: string }[] = [
   {
     question: "Will I be charged?",
     answer:
-      "No. SoulSync is a portfolio project: checkout runs in Stripe test mode, or in a clearly labeled simulation when no Stripe keys are configured. No real card is ever charged.",
+      "No. Kinwise is a portfolio project: checkout runs in Stripe test mode, or in a clearly labeled simulation when no Stripe keys are configured. No real card is ever charged.",
   },
   {
     question: "Can I switch between monthly and annual?",
@@ -39,6 +39,6 @@ export const billingFaq: readonly { question: string; answer: string }[] = [
   {
     question: "Where is my payment information stored?",
     answer:
-      "Never on SoulSync's servers. Card details are entered only on Stripe's hosted page; this app stores the plan, the subscription status and Stripe's reference IDs.",
+      "Never on Kinwise's servers. Card details are entered only on Stripe's hosted page; this app stores the plan, the subscription status and Stripe's reference IDs.",
   },
 ];

@@ -28,15 +28,15 @@ export function resolveSiteUrl(env: Record<string, string | undefined> = process
 }
 
 export const siteConfig = {
-  name: "SoulSync",
-  fullName: "SoulSync AI",
+  name: "Kinwise",
+  fullName: "Kinwise",
   tagline: "An AI companion that learns how you like to talk.",
   description:
-    "SoulSync is an AI companion you shape yourself — choose its personality, voice, and style, then talk any time. A portfolio project exploring web funnels, experimentation, and growth analytics.",
+    "Kinwise is an AI companion you shape yourself — choose its personality, voice, and style, then talk any time. A portfolio project exploring web funnels, experimentation, and growth analytics.",
   url: resolveSiteUrl(),
   author: "Bilge Korkmaz",
   disclaimer:
-    "SoulSync AI is an independent portfolio project. It is not affiliated with, endorsed by, or connected to Replika or Luka, Inc.",
+    "Kinwise is an independent portfolio project. It is not affiliated with, endorsed by, or connected to Replika or Luka, Inc.",
 } as const;
 
 export const navLinks = [

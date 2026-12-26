@@ -20,7 +20,7 @@ import { readVariantCookie } from "@/lib/experiments/assignment";
  * enum/number/boolean, then fans the record out to registered providers.
  *
  * Providers:
- *  - window event bus: dispatches `soulsync:analytics` DOM events. Stays in
+ *  - window event bus: dispatches `kinwise:analytics` DOM events. Stays in
  *    the browser (tests, debugging). No consent needed: nothing leaves the page.
  *  - console (development only)
  *  - first-party collector, GA4, Amplitude (lib/analytics/providers.ts):
@@ -32,7 +32,7 @@ import { readVariantCookie } from "@/lib/experiments/assignment";
  * Tracking must never break the UI, so provider errors are swallowed.
  */
 
-export const ANALYTICS_DOM_EVENT = "soulsync:analytics";
+export const ANALYTICS_DOM_EVENT = "kinwise:analytics";
 
 export interface AnalyticsProvider {
   name: string;
@@ -80,7 +80,7 @@ export function setAnalyticsConsent(next: ConsentState): void {
 
 // ---------- Context ----------
 
-const SESSION_KEY = "soulsync:sid";
+const SESSION_KEY = "kinwise:sid";
 let memorySessionId: string | null = null;
 
 function randomId(): string {

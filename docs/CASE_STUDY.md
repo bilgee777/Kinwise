@@ -1,4 +1,4 @@
-# Case study: SoulSync AI
+# Case study: Kinwise
 
 *A subscription web funnel for an AI companion, built end to end in five days by Bilge Korkmaz as a portfolio project. Independent work, not affiliated with Replika or Luka, Inc.*
 

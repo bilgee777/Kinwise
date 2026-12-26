@@ -3,7 +3,7 @@
  * them for the pre-paint script (values imported from a "use client" module
  * are client references on the server, not values).
  */
-export const CONSENT_STORAGE_KEY = "soulsync:consent";
+export const CONSENT_STORAGE_KEY = "kinwise:consent";
 /** Bumping this (e.g. when a new analytics vendor is added) asks everyone again. */
 export const CONSENT_VERSION = 1;
 /** Set on <html> once a decision exists, so CSS can hide the banner before React loads. */

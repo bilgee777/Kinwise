@@ -25,7 +25,7 @@ export default function DashboardPage({ searchParams }: PageProps<"/dashboard">)
     <div className="min-h-dvh bg-night">
       <header className="border-b border-line">
         <Container className="flex h-16 max-w-7xl items-center justify-between gap-6">
-          <Link href="/" aria-label="SoulSync home" className="shrink-0 rounded-md">
+          <Link href="/" aria-label="Kinwise home" className="shrink-0 rounded-md">
             <Logo />
           </Link>
           <span className="text-sm text-muted">Growth dashboard</span>

@@ -1,4 +1,4 @@
-# SoulSync AI
+# Kinwise
 
 [![Live demo](https://img.shields.io/badge/live-soulsync--ai--lilac.vercel.app-8b5cf6)](https://soulsync-ai-lilac.vercel.app)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
@@ -14,6 +14,8 @@
 - a growth dashboard with real experiment statistics.
 
 **Live:** https://soulsync-ai-lilac.vercel.app · **Health:** [/api/health](https://soulsync-ai-lilac.vercel.app/api/health) · **Audit:** [docs/AUDIT.md](docs/AUDIT.md)
+
+**The name:** *kin* (someone close to you) + *wise*. My name, Bilge, means "wise" in Turkish, so Kinwise is a wise companion.
 
 > Portfolio project by **Bilge Korkmaz**. Independent work: not affiliated with, endorsed by, or connected to Replika or Luka, Inc. Payments are simulated or Stripe test mode only; live keys are refused in code.
 

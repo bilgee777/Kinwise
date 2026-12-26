@@ -29,12 +29,12 @@ async function setup(page: Page, { companion = true } = {}) {
   await page.setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 250) + 1}` });
   await page.addInitScript(
     ({ companion, state }) => {
-      if (companion && !localStorage.getItem("soulsync:onboarding")) {
-        localStorage.setItem("soulsync:onboarding", JSON.stringify(state));
+      if (companion && !localStorage.getItem("kinwise:onboarding")) {
+        localStorage.setItem("kinwise:onboarding", JSON.stringify(state));
       }
       const w = window as unknown as { __events: unknown[] };
       w.__events = JSON.parse(sessionStorage.getItem("__test_events") ?? "[]");
-      window.addEventListener("soulsync:analytics", (e) => {
+      window.addEventListener("kinwise:analytics", (e) => {
         w.__events.push((e as CustomEvent).detail);
         sessionStorage.setItem("__test_events", JSON.stringify(w.__events));
       });
@@ -104,7 +104,7 @@ test.describe("Chat", () => {
     await page.getByTestId("chat-clear").click();
     await expect(bubbles(page, "user")).toHaveCount(0);
     await expect(bubbles(page, "assistant")).toHaveCount(1);
-    expect(await page.evaluate(() => localStorage.getItem("soulsync:chat"))).toContain('"messages":[]');
+    expect(await page.evaluate(() => localStorage.getItem("kinwise:chat"))).toContain('"messages":[]');
   });
 
   test("answers a crisis message with real resources", async ({ page }) => {

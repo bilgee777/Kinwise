@@ -6,7 +6,7 @@ import { expect, test, type Page, type Response } from "@playwright/test";
  * a visitor and works behind corporate proxies too.
  */
 
-const EXPERIMENT_COOKIE = "ss_exp_hero_headline_v1";
+const EXPERIMENT_COOKIE = "kw_exp_hero_headline_v1";
 
 const desktopOnly = (isMobile: boolean) => test.skip(isMobile, "runs once, in the desktop project");
 
@@ -161,7 +161,7 @@ test.describe("Critical journeys", () => {
     // A companion as onboarding leaves it (the funnel itself is tested above).
     await page.addInitScript(() => {
       localStorage.setItem(
-        "soulsync:onboarding",
+        "kinwise:onboarding",
         JSON.stringify({
           version: 1,
           interests: ["music"],

@@ -10,7 +10,7 @@ A walkthrough for a live demo or a screen recording. Each step says **what to sh
 
 ## 1. Landing and the A/B test (1 min)
 
-- **Show:** `/` in a fresh private window, then the cookie `ss_exp_hero_headline_v1` in DevTools → Application. Open `/?variant=b` to show the other headline.
+- **Show:** `/` in a fresh private window, then the cookie `kw_exp_hero_headline_v1` in DevTools → Application. Open `/?variant=b` to show the other headline.
 - **Say:** "Every new visitor is assigned A or B by the proxy before the page renders. Both versions are prerendered, so there is no flicker and the page still comes from the CDN. The cookie keeps the assignment for 90 days."
 
 ## 2. Consent (30 s)

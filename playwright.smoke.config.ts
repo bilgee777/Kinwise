@@ -26,7 +26,7 @@ export const SMOKE_STORAGE_STATE = {
   origins: [
     {
       origin: baseURL,
-      localStorage: [{ name: "soulsync:consent", value: JSON.stringify({ v: 1, analytics: false, at: "2026-01-01T00:00:00.000Z" }) }],
+      localStorage: [{ name: "kinwise:consent", value: JSON.stringify({ v: 1, analytics: false, at: "2026-01-01T00:00:00.000Z" }) }],
     },
   ],
 };

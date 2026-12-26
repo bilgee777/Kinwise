@@ -6,7 +6,7 @@ Source of truth: [`src/lib/analytics/events.ts`](../src/lib/analytics/events.ts)
 
 ```
 component ──track(name, props)──▶ sanitizeProps() ──▶ + EventContext ──▶ providers
-                                                                         ├─ window bus (soulsync:analytics DOM event)
+                                                                         ├─ window bus (kinwise:analytics DOM event)
                                                                          ├─ console (development only)
                                                                          └─ consent granted? ─┬─ /api/events → Postgres
                                                                                               ├─ GA4 (if configured)
@@ -21,7 +21,7 @@ component ──track(name, props)──▶ sanitizeProps() ──▶ + EventCon
 
 ## Consent
 
-- The banner is server-rendered and appears on first visit. A pre-paint script in `<head>` marks `<html data-consent="decided">` for returning visitors, so CSS hides it before React loads (no flash, and no waiting for JS: on mobile it is often the LCP element). It is non-modal, and Accept and Decline carry equal weight. The choice is stored in `localStorage` (`soulsync:consent`, versioned) and can be changed from the footer ("Privacy settings").
+- The banner is server-rendered and appears on first visit. A pre-paint script in `<head>` marks `<html data-consent="decided">` for returning visitors, so CSS hides it before React loads (no flash, and no waiting for JS: on mobile it is often the LCP element). It is non-modal, and Accept and Decline carry equal weight. The choice is stored in `localStorage` (`kinwise:consent`, versioned) and can be changed from the footer ("Privacy settings").
 - Providers that send data off the device are marked `requiresConsent`. Until the visitor chooses, their records wait in a bounded buffer (200). Accept flushes the buffer, so the session that accepted is complete. Decline drops it.
 - The window bus and the development console stay local and always run (tests rely on the bus).
 - GA4's script is injected only after consent, with `send_page_view: false` (page views are our own events). Amplitude is lazy-loaded with autocapture, IP tracking and remote config off, and uses `session_id` as its device ID.

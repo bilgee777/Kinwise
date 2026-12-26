@@ -39,7 +39,7 @@ function installFakeDom(): FakeDom {
 
   vi.stubGlobal("window", win);
   vi.stubGlobal("document", {
-    cookie: "ss_exp_hero_headline_v1=B",
+    cookie: "kw_exp_hero_headline_v1=B",
     visibilityState: "visible",
     head: { appendChild: (el: { src: string }) => scripts.push(el) },
     createElement: () => ({ src: "", async: false }),

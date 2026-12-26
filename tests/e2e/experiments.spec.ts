@@ -6,7 +6,7 @@ import { E2E_DASHBOARD_KEY } from "../../playwright.config";
  * collector, and the growth dashboard.
  */
 
-const COOKIE = "ss_exp_hero_headline_v1";
+const COOKIE = "kw_exp_hero_headline_v1";
 const HEADLINE = { A: "glad you're here.", B: "fit the way you think." };
 const fresh = { storageState: { cookies: [], origins: [] } };
 
@@ -14,7 +14,7 @@ async function captureAnalytics(page: Page) {
   await page.addInitScript(() => {
     const w = window as unknown as { __events: unknown[] };
     w.__events = JSON.parse(sessionStorage.getItem("__test_events") ?? "[]");
-    window.addEventListener("soulsync:analytics", (e) => {
+    window.addEventListener("kinwise:analytics", (e) => {
       w.__events.push((e as CustomEvent).detail);
       sessionStorage.setItem("__test_events", JSON.stringify(w.__events));
     });

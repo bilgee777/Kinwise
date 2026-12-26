@@ -1,6 +1,6 @@
 # A/B testing methodology
 
-How SoulSync runs, measures and decides its landing-page experiment. Code:
+How Kinwise runs, measures and decides its landing-page experiment. Code:
 [`src/proxy.ts`](../src/proxy.ts) (assignment),
 [`src/lib/experiments/stats.ts`](../src/lib/experiments/stats.ts) (statistics),
 [`src/lib/dashboard/metrics.ts`](../src/lib/dashboard/metrics.ts) (what is counted),
@@ -24,7 +24,7 @@ Only the primary metric decides. Secondary metrics are shown for context. Testin
 ## Assignment
 
 ```
-GET /  ──▶ proxy.ts ──▶ cookie ss_exp_hero_headline_v1 = A|B ?
+GET /  ──▶ proxy.ts ──▶ cookie kw_exp_hero_headline_v1 = A|B ?
                          ├─ yes → keep it
                          ├─ ?variant=a|b → force it (QA, shareable previews), store it
                          └─ no → crypto.getRandomValues() → 50/50, store it (90 days)

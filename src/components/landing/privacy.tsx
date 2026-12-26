@@ -8,7 +8,7 @@ const commitments = [
   },
   {
     title: "Anonymous by default",
-    body: "Trying SoulSync needs no account and no email. Analytics use a random session ID and only run with your consent.",
+    body: "Trying Kinwise needs no account and no email. Analytics use a random session ID and only run with your consent.",
   },
   {
     title: "Honest about what it is",
