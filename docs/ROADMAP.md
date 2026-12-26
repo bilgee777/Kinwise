@@ -125,6 +125,6 @@ See [AUDIT.md](AUDIT.md).
 - [x] `npm run test:smoke` against any deployed URL (26 tests).
 - [x] GA4 / Amplitude payload and consent tests.
 - [x] Owner: set `SIMULATED_CHECKOUT_SECRET` on Vercel and redeploy. Production health is `ok`, and the smoke suite passes 26/26.
-- [ ] Owner: connect Supabase, so production persistence is real.
+- [x] Owner: connect Supabase. Production events and subscriptions are now stored in Postgres, and writes were verified live, including idempotency.
 - [ ] Auth: email at the paywall, then a Supabase magic link after payment.
 

@@ -40,10 +40,10 @@ Every integration has a **labeled** fallback, so the site works with no third-pa
 | Integration | Production now | With credentials |
 | --- | --- | --- |
 | A/B assignment, consent, onboarding, validation | **Real** | — |
-| First-party analytics collector (`/api/events`) | Real events, **in-memory** storage (lost on cold start) | Supabase Postgres |
+| First-party analytics collector (`/api/events`) | **Real**: stored in Supabase Postgres, idempotent on `event_id` | — |
 | GA4 / Amplitude | Off (no IDs); the code is verified by tests | Loaded only after consent |
 | Checkout | **Simulated**, labeled on the page | Stripe Checkout, test mode |
-| Subscriptions, webhook idempotency | In memory | Supabase Postgres (migrations included, RLS on) |
+| Subscriptions, webhook idempotency | **Real**: Supabase Postgres (RLS on, server-only access) | — |
 | Chat | **Demo mode**, scripted and labeled | OpenAI, streaming |
 | Dashboard | **Synthetic dataset**, labeled; the statistics code is real | Live events behind HTTP Basic auth |
 | Accounts / sign-in | Not implemented: the funnel is anonymous up to payment by design ([why](docs/AUDIT.md#5-authentication-decision-and-recommendation)) | — |
