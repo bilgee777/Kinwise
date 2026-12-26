@@ -124,7 +124,7 @@ See [AUDIT.md](AUDIT.md).
 - [x] Checkout misconfiguration UX: an honest message and a free-plan fallback.
 - [x] `npm run test:smoke` against any deployed URL (26 tests).
 - [x] GA4 / Amplitude payload and consent tests.
-- [ ] Owner: set `SIMULATED_CHECKOUT_SECRET` on Vercel and redeploy.
+- [x] Owner: set `SIMULATED_CHECKOUT_SECRET` on Vercel and redeploy. Production health is `ok`, and the smoke suite passes 26/26.
 - [ ] Owner: connect Supabase, so production persistence is real.
 - [ ] Auth: email at the paywall, then a Supabase magic link after payment.
 

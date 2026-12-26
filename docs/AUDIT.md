@@ -149,6 +149,7 @@ In priority order. Each fix has a test that fails without it.
 | C1 | `GET /api/health`: integration modes and problems, booleans only, 503 when degraded. `checkoutStatus()` reuses the exact checks `startCheckout` runs | Unit tests, including "never echoes a secret"; smoke test "/api/health reports every integration ready" |
 | C1 (UX) | A 503 at checkout shows "Payments are temporarily unavailable" plus a link to continue free; `checkout_failed` reason `unavailable` | E2E "misconfigured checkout explains itself and offers the free plan" |
 | H3 | `npm run test:smoke`: Playwright suite against any URL, read-only, consent declined so it never pollutes analytics | Run against production before the fixes: **4 failures, exactly C1 and C2**; 22 passed |
+| C1 (owner) | `SIMULATED_CHECKOUT_SECRET` set on Vercel, redeployed | `/api/health` → `"status":"ok"`, `"problems":[]`; smoke suite against production: **26 passed, 0 failed** (2026-12-27) |
 | GA4 / Amplitude | Provider payload tests with the vendor SDKs stubbed: nothing before consent, correct payloads after, no PII, nothing after decline | 4 unit tests; temporarily disabling consent gating or enabling IP tracking makes 3 of them fail |
 | L3 | Demo chat open-question reply | Unit test |
 
