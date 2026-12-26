@@ -125,6 +125,7 @@ See [AUDIT.md](AUDIT.md).
 - [x] `npm run test:smoke` against any deployed URL (26 tests).
 - [x] GA4 / Amplitude payload and consent tests.
 - [x] Owner: set `SIMULATED_CHECKOUT_SECRET` on Vercel and redeploy. Production health is `ok`, and the smoke suite passes 26/26.
+- [x] Owner: set `DASHBOARD_ACCESS_KEY`. `/dashboard?data=live` now shows real events from Supabase behind Basic auth, and answers 401 without the key.
 - [x] Owner: connect Supabase. Production events and subscriptions are now stored in Postgres, and writes were verified live, including idempotency.
 - [ ] Auth: email at the paywall, then a Supabase magic link after payment.
 

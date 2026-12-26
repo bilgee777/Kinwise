@@ -45,7 +45,7 @@ Every integration has a **labeled** fallback, so the site works with no third-pa
 | Checkout | **Simulated**, labeled on the page | Stripe Checkout, test mode |
 | Subscriptions, webhook idempotency | **Real**: Supabase Postgres (RLS on, server-only access) | — |
 | Chat | **Demo mode**, scripted and labeled | OpenAI, streaming |
-| Dashboard | **Synthetic dataset**, labeled; the statistics code is real | Live events behind HTTP Basic auth |
+| Dashboard | **Synthetic dataset** by default, labeled. **Live events** from Supabase at `?data=live`, behind HTTP Basic auth | — |
 | Accounts / sign-in | Not implemented: the funnel is anonymous up to payment by design ([why](docs/AUDIT.md#5-authentication-decision-and-recommendation)) | — |
 
 ## Architecture
