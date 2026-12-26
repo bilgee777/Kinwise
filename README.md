@@ -1,5 +1,11 @@
 # SoulSync AI
 
+[![Live demo](https://img.shields.io/badge/live-soulsync--ai--lilac.vercel.app-8b5cf6)](https://soulsync-ai-lilac.vercel.app)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6)
+![Tests](https://img.shields.io/badge/tests-124%20unit%20%C2%B7%2096%20e2e%20%C2%B7%2026%20smoke-22c55e)
+![Lighthouse desktop 100](https://img.shields.io/badge/Lighthouse%20desktop-100-22c55e)
+
 **A subscription web funnel for an AI companion app, built to show production-grade funnel engineering.** It has:
 - an A/B-tested landing page;
 - a 6-step personalized onboarding;
@@ -25,13 +31,29 @@
 | 6. Talk | `/chat` | Streaming replies from OpenAI (Responses API), or a labeled demo mode. A crisis-safety reply runs before any model call. Rate limited |
 | 7. Measure | `/dashboard` | Funnel, KPIs, and the A/B test: uplift with a 95% CI, z-test, sample-ratio-mismatch check, sample-size progress |
 
-| Onboarding | Preview | Paywall |
-| --- | --- | --- |
-| ![Onboarding](docs/screenshots/onboarding.png) | ![Companion preview](docs/screenshots/preview.png) | ![Paywall](docs/screenshots/paywall.png) |
+## Screenshots
 
-| Checkout (simulated) | Chat | Growth dashboard |
+The funnel in order, from the first onboarding step to the growth dashboard.
+
+| 1. Onboarding | 2. Meet your companion | 3. Paywall |
 | --- | --- | --- |
-| ![Simulated checkout](docs/screenshots/checkout.png) | ![Chat](docs/screenshots/chat.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+| ![Onboarding: pick interests](docs/screenshots/onboarding.png) | ![Companion preview greets you by name](docs/screenshots/preview.png) | ![Paywall with annual preselected](docs/screenshots/paywall.png) |
+
+| 4. Checkout (simulated) | 5. Verified purchase | 6. Chat |
+| --- | --- | --- |
+| ![Simulated checkout with test outcomes](docs/screenshots/checkout.png) | ![Success page, verified on the server](docs/screenshots/success.png) | ![Chat with the companion](docs/screenshots/chat.png) |
+
+| 7. Growth dashboard: KPIs and A/B test | 8. Trends and conversion funnel |
+| --- | --- |
+| ![Dashboard KPIs and A/B test statistics](docs/screenshots/dashboard.png) | ![Dashboard charts and funnel](docs/screenshots/dashboard-funnel.png) |
+
+### Mobile
+
+<p>
+  <img src="docs/screenshots/landing-mobile.png" alt="Landing page on mobile, variant B" width="260">
+  <img src="docs/screenshots/mobile-onboarding.png" alt="Onboarding on mobile" width="260">
+  <img src="docs/screenshots/mobile-chat.png" alt="Chat on mobile" width="260">
+</p>
 
 ## Real vs simulated: what runs in production today
 
