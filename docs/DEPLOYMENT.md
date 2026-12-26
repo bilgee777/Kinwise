@@ -33,7 +33,7 @@ With only these, the site runs fully in its labeled fallback modes:
 | Variable | Enables |
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Persistent subscriptions, webhook idempotency and analytics events. Without Supabase these live in serverless memory and disappear between invocations |
-| `OPENAI_API_KEY` (+ optional `OPENAI_MODEL`, default `gpt-6-luna`) | Real AI replies in `/chat` |
+| `OPENAI_API_KEY` (+ optional `OPENAI_MODEL`, default `gpt-6-luna`, and `OPENAI_REASONING_EFFORT`, default `none` for the default model) | Real AI replies in `/chat`. Set a monthly budget in the OpenAI dashboard too: the rate limits are per serverless instance |
 | `DASHBOARD_ACCESS_KEY` | Live (collected) data on `/dashboard`, behind HTTP Basic auth: any username, this value as the password |
 
 ### Optional

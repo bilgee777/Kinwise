@@ -252,6 +252,28 @@ describe("POST /api/chat", () => {
     expect(sent.stream).toBe(true);
     expect(sent.instructions).toContain("You are Nova");
     expect(sent.input).toEqual([{ role: "user", content: "Tell me something" }]);
+    // A companion reply should be fast: no reasoning on the default model.
+    expect(sent.reasoning).toEqual({ effort: "none" });
+  });
+
+  it("uses low reasoning for a custom model unless configured", async () => {
+    process.env.OPENAI_API_KEY = "sk-test";
+    openaiEvents = [{ type: "response.output_text.delta", delta: "ok" }];
+    process.env.OPENAI_MODEL = "some-other-model";
+    await (await post(body())).text();
+    expect(openaiCalls.at(-1)?.body.reasoning).toEqual({ effort: "low" });
+    process.env.OPENAI_REASONING_EFFORT = "medium";
+    await (await post(body())).text();
+    expect(openaiCalls.at(-1)?.body.reasoning).toEqual({ effort: "medium" });
+    delete process.env.OPENAI_MODEL;
+    delete process.env.OPENAI_REASONING_EFFORT;
+  });
+
+  it("fails the stream instead of sending an empty reply", async () => {
+    process.env.OPENAI_API_KEY = "sk-test";
+    openaiEvents = [{ type: "response.created" }, { type: "response.incomplete" }];
+    const res = await post(body());
+    await expect(res.text()).rejects.toThrow();
   });
 
   it("maps OpenAI failures to clean errors", async () => {
