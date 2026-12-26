@@ -5,7 +5,7 @@ The app is a standard Next.js 16 project: Vercel detects it with no extra config
 ## 1. Import the repository
 
 1. Sign in at vercel.com with GitHub.
-2. **Add New… → Project**, then pick `soulsync-ai`. If it isn't listed, grant Vercel access to the repository in the GitHub app settings.
+2. **Add New… → Project**, then pick `Kinwise`. If it isn't listed, grant Vercel access to the repository in the GitHub app settings.
 3. Framework preset: **Next.js** (detected). Build command, output directory and install command stay at their defaults.
 4. Add the environment variables below, then **Deploy**.
 

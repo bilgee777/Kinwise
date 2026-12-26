@@ -23,8 +23,8 @@ describe("resolveSiteUrl", () => {
   });
 
   it("falls back to Vercel's production host with https", () => {
-    expect(resolveSiteUrl({ VERCEL_PROJECT_PRODUCTION_URL: "soulsync-ai-lilac.vercel.app" })).toBe(
-      "https://soulsync-ai-lilac.vercel.app",
+    expect(resolveSiteUrl({ VERCEL_PROJECT_PRODUCTION_URL: "kinwise-lilac.vercel.app" })).toBe(
+      "https://kinwise-lilac.vercel.app",
     );
   });
 

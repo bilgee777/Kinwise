@@ -1,6 +1,6 @@
 # Technical audit: Kinwise
 
-*Audit of the live deployment (https://soulsync-ai-lilac.vercel.app) and the codebase at commit `7a88c69`. Performed on 2026-12-13 with a real browser (Playwright, mobile and desktop), curl, Lighthouse 12.8 against production, `npm audit`, and a review of the source and git history.*
+*Audit of the live deployment (https://kinwise-lilac.vercel.app) and the codebase at commit `7a88c69`. Performed on 2026-12-13 with a real browser (Playwright, mobile and desktop), curl, Lighthouse 12.8 against production, `npm audit`, and a review of the source and git history.*
 
 ## 1. Executive summary
 

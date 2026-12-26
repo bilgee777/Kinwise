@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * Smoke suite: critical journeys against ANY deployment, production included.
  *
- *   SMOKE_BASE_URL=https://soulsync-ai-lilac.vercel.app npm run test:smoke
+ *   SMOKE_BASE_URL=https://kinwise-lilac.vercel.app npm run test:smoke
  *
  * Without SMOKE_BASE_URL it builds nothing and starts the local production
  * server (`npm run build` first), like the E2E suite.

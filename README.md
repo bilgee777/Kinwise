@@ -1,6 +1,6 @@
 # Kinwise
 
-[![Live demo](https://img.shields.io/badge/live-soulsync--ai--lilac.vercel.app-8b5cf6)](https://soulsync-ai-lilac.vercel.app)
+[![Live demo](https://img.shields.io/badge/live-kinwise--lilac.vercel.app-8b5cf6)](https://kinwise-lilac.vercel.app)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6)
 ![Tests](https://img.shields.io/badge/tests-124%20unit%20%C2%B7%2096%20e2e%20%C2%B7%2026%20smoke-22c55e)
@@ -13,7 +13,7 @@
 - consent-gated analytics;
 - a growth dashboard with real experiment statistics.
 
-**Live:** https://soulsync-ai-lilac.vercel.app · **Health:** [/api/health](https://soulsync-ai-lilac.vercel.app/api/health) · **Audit:** [docs/AUDIT.md](docs/AUDIT.md)
+**Live:** https://kinwise-lilac.vercel.app · **Health:** [/api/health](https://kinwise-lilac.vercel.app/api/health) · **Audit:** [docs/AUDIT.md](docs/AUDIT.md)
 
 **The name:** *kin* (someone close to you) + *wise*. My name, Bilge, means "wise" in Turkish, so Kinwise is a wise companion.
 
